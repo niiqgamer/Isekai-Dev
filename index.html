@@ -381,7 +381,28 @@ header .control{height:41px;width:55px;border-radius:8px}
 .metaBar #summonMenu{width:100%;font:bold 24px var(--serif);color:#ffe3a6}
 .stars .grade{letter-spacing:0}
 .ratesNote{color:#c9dffc;font-size:18px}
-#drawUnit{height:54px;width:100%}
+.drawActions{display:flex;gap:12px}
+#meta .drawActions button{flex:1;flex-direction:column;gap:1px;height:62px;font:bold 22px/1.2 Tahoma}
+.drawActions span{display:block;font-size:17px;color:#fff4bd}
+#ritual{position:absolute;inset:0;z-index:1000;text-align:center;background:radial-gradient(ellipse,#36266b,#070c24 75%);color:#ffe3a1}
+#skipRitual{position:absolute;right:20px;top:24px;background:#060d27bd;color:#ffedbe;border:1px solid #d7b575;border-radius:24px;padding:7px 22px;font:20px Tahoma}
+#ritual [hidden]{display:none}#ritualAction{position:absolute;bottom:68px;left:105px;width:330px;height:70px;font:bold 26px Tahoma;box-shadow:0 0 32px #ffc06299}
+#starHint{position:absolute;top:75px;width:100%;font:bold 24px Tahoma;color:white;text-shadow:0 2px 8px #38136e}
+.starPick{position:absolute;width:114px;height:114px;border-radius:50%;translate:-50% -50%}
+.starPick:enabled:hover{box-shadow:0 0 23px #fff8,inset 0 0 15px #fffa}
+.starPick img{width:88px;height:88px;object-fit:cover;border:3px solid var(--light);border-radius:50%;background:#090e28;box-shadow:0 0 25px var(--light);animation:lootIn .3s}
+.starPick span{display:block;margin:-16px auto 0;position:relative;width:100px;background:#081126;border:1px solid var(--light);border-radius:14px;color:var(--light);font:bold 18px/25px Arial}
+#ritual h2{font: bold 36px var(--serif);letter-spacing:5px;margin:calc(20px + var(--extra)*.25) 0 0}
+#ritual p{font:19px Tahoma;margin:8px 0 21px}
+.loot{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 23px}
+.loot button{position:relative;display:grid;grid-template-columns:96px 1fr;align-items:center;height:calc(126px + var(--extra)*.12);padding:6px;color:white;border:2px solid var(--light);box-shadow:inset 0 0 19px color-mix(in srgb,var(--light) 32%,transparent),0 0 10px #000;border-radius:12px;background:linear-gradient(130deg,#263352,#0c1029);animation:lootIn .36s backwards}
+.loot img{grid-row:1/4;width:96px;height:108px;object-fit:cover;border-radius:6px}
+.loot span{color:var(--light);font:bold 21px Arial;text-shadow:0 1px 3px black}
+.loot b{font:bold 19px var(--serif)}
+.loot small{font:16px Tahoma;color:#ebe4ff}
+#finishRitual{margin:20px auto 0;width:250px;height:55px;font:bold 23px Tahoma}
+@keyframes lootIn{from{transform:scale(.75);opacity:0}}
+
 #builder{min-height:0;display:grid;grid-template-rows:83px 116px 110px 47px minmax(0,1fr) 62px 82px}
 .leaderPanel{padding:7px 17px;background:linear-gradient(105deg,#521c29,#22152d 53%,#10152f)}
 .leaderPanel>div:first-child{display:flex;align-items:center;gap:10px}
@@ -1632,6 +1653,7 @@ $('#auto').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
  if(e.repeat||$('#welcome'))return;
+ if($('#ritual')){if(e.key==='Escape')($('#finishRitual')||$('#skipRitual:not([hidden])'))?.click();return}
  if(paused&&e.key==='Escape'&&$('.assistBack'))return $('.assistBack').click();
  if(!meta.hidden){if(e.key==='Escape')paused?closeBox():leaveMeta();return}
  if(!world.hidden){
@@ -2996,7 +3018,7 @@ function summonScreen(result=null,art=previewArt){
  draft=null;latest=result;previewArt=art;
  const u=result===null?null:unitStats(result),h=u||DATA.heroes[heroIds[art]],i=portraitId(h);
  const offset=Math.floor(i/9)*9;
- const cost=profile.freeUsed?summonPrice:0,canPull=profile.gems>=cost;
+ const canPull=profile.gems>=summonCost(1);
  const banner=u?'SUMMONED  ·  #'+(result+1):'MOONFALL KEEP';
  const pool=summons[summonIndex];
  metaPage('<button id="summonMenu" aria-haspopup="dialog">'+pool.name+' Summon ▾</button>','<section id="summoning" style="--aura:'+elements[h.element][1]+'">'+
@@ -3007,7 +3029,7 @@ function summonScreen(result=null,art=previewArt){
   '<div class="pool"><button id="prevRecruit" aria-label="กลุ่มก่อนหน้า">‹</button>'+heroIds.slice(offset,offset+9).map((id,j)=>'<button data-preview="'+(offset+j)+'" aria-pressed="'+(i===offset+j)+'" aria-label="'+DATA.heroes[id].name+'"><img alt="" src="'+unitArt(DATA.heroes[id],ART.faces)+'"></button>').join('')+'<button id="nextRecruit" aria-label="กลุ่มถัดไป">›</button></div>'+
   '<div class="summonFoot"><div class="odds">'+pool.rates.map(([n,v])=>'<span><b class="grade grade'+n+'">'+n+'★ '+tiers[n].code+'</b> '+v+'%</span>').join('')+'</div>'+
   '<div class="ratesNote">'+(u?'HP '+fmt(u.hp)+'　 ATK '+fmt(u.atk)+'　 ·　 เพิ่มเข้าคลังแล้ว':'ตัวละครทั้ง 36 มีโอกาสเท่ากัน · Genetic ละ 20%')+'</div>'+
-  '<button class="control primary" id="drawUnit" '+(canPull?'':'disabled')+'>'+(cost?'อัญเชิญ ×1　·　5 Token':'อัญเชิญฟรีครั้งแรก')+'</button>'+
+  '<div class="drawActions">'+drawButton(1)+drawButton(10)+'</div>'+
   (!canPull?'<small>รับ Token จาก Daily Chest หรือชนะการต่อสู้</small>':'')+
   '<div class="metaActions"><button class="control" id="rates">รายละเอียด</button><button class="control" id="toSquad">จัดทีม  ›</button></div></div></section>');
  $('.spirit').style.backgroundImage='url("'+ART.spirits[i]+'")';
@@ -3019,26 +3041,298 @@ function summonScreen(result=null,art=previewArt){
   ['กลับ',closeBox]]);
  $('#rates').onclick=showRates;
  $('#toSquad').onclick=()=>openSquad();
- $('#drawUnit').onclick=pullUnit
+ $('#drawUnit').onclick=()=>pullUnit(1);
+ $('#drawTen').onclick=()=>pullUnit(10)
 }
 function showRates(){
  const pool=summons[summonIndex];
- openBox(pool.name+' Summon','<p>สุ่มตัวละคร 1 ตัวจาก 36 ตัว โอกาสตัวละ 1 ใน 36 ภาพที่เลือกเป็นตัวอย่างเท่านั้น สุ่มดาวและ Genetic แยกกัน รับตัวซ้ำได้</p>'+
+ openBox(pool.name+' Summon','<p>สุ่ม 1 หรือ 10 ครั้ง จาก 36 ตัว โอกาสตัวละ 1 ใน 36 ภาพที่เลือกเป็นตัวอย่างเท่านั้น สุ่มดาวและ Genetic แยกกัน รับตัวซ้ำได้</p>'+
   pool.rates.map(([n,v])=>row(n+'★ '+tierName(n)+' · '+v+'%','Lv.'+tiers[n].level+' · ×'+tiers[n].power)).join('')+
   '<p>Genetic ละ 20% คำนวณหลังโบนัสดาว</p>'+Object.entries(types).map(([k,v])=>row(k,v.info)).join('')+
-  '<p>ครั้งแรกฟรี หลังจากนั้นครั้งละ 5 Token ใช้ Token ที่ได้จากการเล่น</p>',[['กลับ',closeBox]])
+  '<p>ครั้งแรกฟรี 1 ตัว ใช้ได้ทั้งสองปุ่ม หลังจากนั้นครั้งละ 5 Token เปิด 10 ครั้งคิด 45 Token เมื่อยังมีสิทธิ์ฟรี หรือ 50 Token เมื่อใช้แล้ว สุ่มอิสระทุกครั้ง</p>',[['กลับ',closeBox]])
 }
-function pullUnit(){
- const fee=profile.freeUsed?summonPrice:0;
- if(phase!=='meta'||profile.gems<fee||!$('#drawUnit'))return;
- let roll=Math.random()*100;
- const [stars]=summons[summonIndex].rates.find(([,rate])=>(roll-=rate)<0);
- const unit={hero:pick(heroIds),level:1,type:pick(Object.keys(types)),stars};
- const uid=profile.collection.length;
- if(!storeChanges({collection:[...profile.collection,unit],gems:profile.gems-fee,freeUsed:true}))return;
- sfx(unit.stars>=5?'win':'chest');refreshProfile();summonScreen(uid,portraitId(DATA.heroes[unit.hero]));
- const btn=$('#drawUnit');
- if(!btn.disabled){btn.disabled=true;setTimeout(()=>{btn.disabled=false},650)}
+function summonCost(count){return (count-(profile.freeUsed?0:1))*summonPrice}
+function drawButton(count){
+ const fee=summonCost(count);
+ return `<button class="control ${count===10?'primary':''}" id="${count===1?'drawUnit':'drawTen'}" ${profile.gems<fee?'disabled':''}>อัญเชิญ ×${count}<span>${fee?fee+' Token':'ฟรีครั้งแรก'}</span></button>`
+}
+function pullUnit(count=1){
+ if(![1,10].includes(count)||phase!=='meta'||paused||$('#ritual')||!$('#drawUnit'))return;
+ const fee=summonCost(count),first=profile.collection.length;
+ if(profile.gems<fee)return;
+ const units=Array.from({length:count},()=>{
+  let roll=Math.random()*100;
+  const [stars]=summons[summonIndex].rates.find(([,rate])=>(roll-=rate)<0);
+  return {hero:pick(heroIds),level:1,type:pick(Object.keys(types)),stars}
+ });
+ if(!storeChanges({collection:[...profile.collection,...units],gems:profile.gems-fee,freeUsed:true}))return;
+ refreshProfile();
+ const layer=document.createElement('section');
+ layer.id='ritual';layer.setAttribute('role','dialog');layer.setAttribute('aria-label','อัญเชิญ ×'+count);
+ layer.innerHTML='<canvas width="540" height="960"></canvas><button id="skipRitual">ข้าม  »</button>';
+ const locked=[...$('#game').children].filter(el=>!el.inert);
+ locked.forEach(el=>el.inert=true);
+ $('#game').append(layer);
+ function reveal(index){
+  layer.remove();locked.forEach(el=>el.inert=false);
+  summonScreen(first+index,portraitId(DATA.heroes[units[index].hero]))
+ }
+ function results(){
+  sfx(units.some(u=>u.stars>=5)?'win':'chest');
+  if(count===1)return reveal(0);
+  const best=units.reduce((a,u,i)=>u.stars>units[a].stars?i:a,0);
+  layer.innerHTML=`<h2>✦ SUMMON ✦</h2><p>เพิ่มเข้าคลังแล้วทั้ง 10 ตัว · แตะเพื่อดูตัวละคร</p>
+   <div class="loot">${units.map((u,i)=>{
+    const h=DATA.heroes[u.hero];
+    return `<button style="--light:${summonColors[u.stars]};animation-delay:${i*55}ms">
+     <img src="${unitArt(h,ART.faces)}" alt=""><span>${u.stars}★ ${tiers[u.stars].code}</span><b>${h.name}</b><small>${u.type}</small></button>`
+   }).join('')}</div><button class="control" id="finishRitual">ตกลง</button>`;
+  layer.querySelectorAll('.loot button').forEach((b,i)=>b.onclick=()=>reveal(i));
+  $('#finishRitual').onclick=()=>reveal(best);$('#finishRitual').focus()
+ }
+ playRitual(layer,units,results)
+}
+const summonColors={3:'#62cdff',4:'#ffbe16',5:'#ff293e',6:'#c47aff',7:'#57ffce'};
+function playRitual(layer,units,done){
+ const canvas=layer.querySelector('canvas'),c=canvas.getContext('2d'),skip=$('#skipRitual');
+ let frame,finished=false;
+ function finish(){
+  if(finished)return;
+  finished=true;cancelAnimationFrame(frame);done()
+ }
+ const action=document.createElement('button');
+ action.id='ritualAction';action.className='control';action.hidden=true;layer.append(action);
+ const arrival=units.length===1?8.9:10.05;
+ const stops=[3.31,4.15,arrival],opened=new Set();
+ let step=0,waiting=false,t=0,idle=0,last=performance.now();
+ function target(i,k=1,rotation=0){
+  if(units.length===1)return [270,438];
+  const a=i*Math.PI/5-Math.PI/2+rotation,d=k*(i%2?146:262);
+  return [270+d*.86*Math.cos(a),438+d*Math.sin(a)]
+ }
+ function chooseStars(){
+  skip.hidden=true;
+  const hint=document.createElement('div');hint.id='starHint';hint.setAttribute('aria-live','polite');layer.append(hint);
+  function update(){hint.textContent='แตะดาวเพื่อเปิด  ·  '+opened.size+' / '+units.length}
+  update();
+  units.forEach((u,i)=>{
+   const b=document.createElement('button'),[x,y]=target(i),h=DATA.heroes[u.hero];
+   b.className='starPick';b.style.left=x+'px';b.style.top=(y/960*100)+'%';
+   if(units.length===1)b.style.width=b.style.height='215px';
+   b.style.setProperty('--light',summonColors[u.stars]);
+   b.setAttribute('aria-label','เปิดดาวดวงที่ '+(i+1)+' '+tiers[u.stars].code);
+   b.onclick=()=>{
+    if(opened.has(i))return;
+    opened.add(i);update();
+    if(opened.size===units.length)return finish();
+    sfx(u.stars>=5?'win':'chest',x);
+    b.disabled=true;b.setAttribute('aria-label',h.name+' '+tiers[u.stars].code);
+    b.innerHTML=`<img src="${unitArt(h,ART.faces)}" alt=""><span>${u.stars}★ ${tiers[u.stars].code}</span>`
+   };
+   layer.append(b)
+  })
+ }
+ function promptStep(){
+  waiting=true;action.hidden=false;
+  action.textContent=['ไขกุญแจ','ผลักประตู',units.length===1?'เปิดดาว':'เปิดทั้งหมด'][step];
+  if(step===2)chooseStars();
+  action.focus({preventScroll:true})
+ }
+ action.onclick=()=>{
+  if(!waiting)return;
+  if(step===2)return finish();
+  sfx(step?'clear':'potion');step++;waiting=false;action.hidden=true;last=performance.now()
+ };
+ skip.onclick=()=>{
+  if(step===2&&waiting)return;
+  step=2;t=arrival;cues.length=0;promptStep()
+ };
+ skip.focus();
+ if(!c)return finish();
+ const tau=Math.PI*2,gold='#ffda87',white='#fffce8';
+ const progress=(t,start,d)=>Math.min(1,Math.max(0,(t-start)/d));
+ const smooth=p=>p*p*(3-2*p);
+ const grad=(x,y,X,Y,...colors)=>{
+  const g=c.createLinearGradient(x,y,X,Y);
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+ };
+ function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function halo(x,y,r,color){
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');box(x-r,y-r,r*2,r*2,g)
+ }
+ function path(points,fill,stroke,width=1){
+  c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+  c.closePath();if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+ }
+ function ring(r,color,w=1){
+  c.beginPath();c.arc(0,0,r,0,tau);c.strokeStyle=color;c.lineWidth=w;c.stroke()
+ }
+ function star(x,y,r,color,n=4){
+  const p=[];
+  for(let j=0;j<n*2;j++){
+   const a=j*Math.PI/n,l=j%2?r*.32:r;
+   p.push(x+Math.sin(a)*l,y-Math.cos(a)*l)
+  }
+  path(p,color)
+ }
+ function seal(r,angle){
+  c.save();c.rotate(angle);ring(r,gold,2);ring(r*.94,gold);ring(r*.78,gold);
+  for(let i=0;i<32;i++){
+   c.rotate(tau/32);
+   if(i%4===0)star(0,-r*.87,r*.11,white);
+   else path([-3,-r*.9,0,-r*.82,3,-r*.9],null,gold,1.4)
+  }
+  c.restore()
+ }
+ // Cache the star field and layered nebula for the upward camera move.
+ const sky=document.createElement('canvas');sky.width=540;sky.height=1600;
+ const ctx=sky.getContext('2d');
+ ctx.fillStyle='#060920';ctx.fillRect(0,0,540,1600);
+ let seed=19;
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<450;i++){
+  const x=rand()*640-50,y=680-x*.84+(rand()+rand()-1)*330,r=15+rand()*135;
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,i%3?'#481d920f':'#167abb1a');g.addColorStop(1,'#110a4800');
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)
+ }
+ for(let i=0;i<3400;i++){
+  ctx.fillStyle=i%7?'#accdff99':white;const r=rand()**4*1.9+.4;
+  ctx.fillRect(rand()*540,rand()*1600,r,r)
+ }
+ const motes=Array.from({length:90},()=>[rand()*540,rand()*960,rand()]);
+ function temple(t){
+  const walk=smooth(progress(t,0,2.35)),zoom=smooth(progress(t,2.1,.68))*(1-smooth(progress(t,3.8,.35)));
+  const open=smooth(progress(t,4.2,1.22)),scale=.78+walk*.52+zoom*2.1+open*.62;
+  c.save();c.translate(270+Math.sin(t*8)*5*(1-walk),425+80*walk-175*zoom+Math.sin(t*16)*6*(1-walk));
+  c.scale(scale,scale);
+  halo(0,-160,510,'#705eff');
+  const brass=grad(-140,0,140,0,'#8c4c22',gold,'#a76631',white,'#a96637');
+  // Marble stairs with a central runner, widening towards the viewer.
+  for(let i=0;i<17;i++){
+   const y=240+18*i+2*i*i,h=20+4*i,w=140+(y-240)*.68;
+   box(-w,y,w*2,h,grad(0,y,0,y+h,'#e4dcff','#645e90','#25274d','#090d28'));
+   box(-w*.48,y,w*.96,h,grad(0,y,0,y+h,'#c05476','#63143f','#340f35'));
+   for(const side of [-1,1]){
+    box(side*w*.46-2,y,4,h,'#dc9846');box(side*w*.42,y,1,h,gold)
+   }
+  }
+  for(const side of [-1,1]){
+   c.save();c.scale(side,1);
+   for(const [x,y] of [[178,240],[262,387],[365,610]]){
+    box(x-24,-620,48,y+620,grad(x-24,0,x+24,0,'#100f29','#626494','#212043','#111635',gold));
+    for(const dy of [0,12,65,73,390,408])box(x-34,y-dy,68,-10,brass);
+    const f=y-105;
+    path([x-28,f,x+28,f,x,f+40],brass,gold);
+    halo(x,f-23,86,'#ff8722');
+    path([x-17,f,x-13,f-29,x+6*Math.sin(18*t),f-66,x+16,f-18,x+12,f],gold);
+    halo(x,f-12,23,white)
+   }
+   path([0,-352,153,-209,153,240,0,240],grad(0,-350,0,240,'#151638','#999aff',white),brass,14);
+   // Project a hinged leaf around its outer jamb.
+   const angle=open*1.565;
+   c.translate(147,0);c.scale(Math.cos(angle),1);c.translate(-147,0);
+   path([0,-323,145,-198,145,240,0,240],grad(0,0,145,0,'#090d2b','#303565','#131634','#080b22'),brass,6);
+   for(const d of [12,20,32]){
+    path([d,-310+d*2,145-d,-191+d,145-d,230-d,d,230-d],null,brass,d===20?4:1)
+   }
+   for(const y of [-138,124]){
+    path([77,y-78,107,y,77,y+65,47,y],null,gold,2);
+    star(77,y,32,brass);star(77,y,14,white)
+   }
+   for(let j=-185;j<223;j+=25)star(137,j,4,gold);
+   c.restore()
+  }
+  if(!open){
+   halo(0,0,128,'#758aff');ring(50,'#0a1131',96);
+   seal(98,t*.19);seal(71,-t*.28);
+   star(0,0,53,brass,8);ring(26,gold,3);ring(15,'#110c22',24);
+   ring(5,'#000000',10);path([-4,4,4,4,8,17,-8,17],'#000000');
+   const insert=smooth(progress(t,2.65,.65)),turn=smooth(progress(t,3.32,.68));
+   if(insert){
+    c.save();c.globalAlpha=insert;c.rotate(turn*Math.PI*.5);
+    c.translate(0,110*(1-insert));
+    const metal=grad(-12,0,12,0,'#9a5017',gold,white,'#c28030');
+    box(-6,0,12,82,metal);box(0,3,19,7,gold);box(0,14,15,5,gold);
+    for(const y of [23,29,68,74])box(-10,y,20,4,metal);
+    c.translate(0,100);ring(23,metal,7);star(0,0,21,gold);star(0,0,12,'#51edff');
+    c.restore();halo(0,0,turn*145+1,'#fff0ae')
+   }
+  }else{
+   halo(0,0,open*420,'#fff9bf');box(-open*85,-200,open*170,410,white)
+  }
+  c.restore()
+ }
+ function cosmos(t){
+  const rise=smooth(progress(t,5.4,2.2)),beam=progress(t,5.3,1.16),burst=progress(t,7.2,.68);
+  const horizon=520+rise*780;
+  halo(270,horizon,700,'#399aff');
+  c.save();c.translate(270,horizon+740);ring(740,'#97ffff',9);
+  c.fillStyle=grad(0,-740,0,-430,'#368eff','#152573','#060b22');c.fill();c.restore();
+  for(const [x,y,r] of motes){
+   const Y=(y+rise*1350*r)%960;
+   box(x,Y,1+r,2+80*r*Math.sin(rise*Math.PI),'#affaffaa')
+  }
+  if(burst<1){
+   c.save();c.globalAlpha=1-burst;
+   const top=horizon-beam*940;
+   box(155,top,230,1450,grad(155,0,385,0,'#204cff00','#2edbff66',white,'#2edbff66','#204cff00'));
+   box(261,top,18,1450,white);halo(270,top,170,white);
+   for(let j=0;j<6;j++){
+    const y=horizon-135*j;
+    if(y<top)break;
+    c.save();c.translate(270,y);c.scale(1,.21);seal(85+40*Math.sin(t*5+j),t+j);c.restore()
+   }
+   c.restore()
+  }
+  c.save();c.translate(270,438);c.globalAlpha=.34*burst;seal(253,t*.09);seal(221,-t*.12);c.restore();
+  halo(270,438,1+burst*450,'#815aff66');
+  units.forEach((u,i)=>{
+   if(opened.has(i))return;
+   const single=units.length===1,p=progress(t,7.45+i*.125,1.42);
+   if(!p)return;
+
+   const point=q=>{
+    const k=1-(1-q)**3;
+    return single?[270+105*Math.sin(q*tau)*(1-q),438-290*(1-k)]:target(i,k,(1-q)**2*3)
+   };
+   const color=summonColors[u.stars],r=(single?85:34)*(.22+p*.78)*(1+.06*Math.sin(6*t+i));
+   for(let j=22;j>0;j--){
+    const q=p-j*.012;if(q<0||q>.89)continue;
+    const [x,y]=point(q);halo(x,y,r*(1-j/24),color+'8c')
+   }
+   const [x,y]=point(p);
+   c.save();c.translate(x,y+Math.sin(t*3+i)*6*p);c.rotate((1-p)*4);
+   halo(0,0,r*2.15,color);halo(0,0,r*1.54,color);
+   if(u.stars>=4){
+    ring(r*1.12,color,2);ring(r*1.24,color+'88');
+    for(let j=0;j<8;j++)star(r*1.35*Math.cos(t+j*tau/8),r*1.35*Math.sin(t+j*tau/8),r*.1,j%2?white:color)
+   }
+   star(0,0,r*1.15,color,5);star(0,0,r,white,5);star(0,0,r*.62,color,5);star(0,0,r*.39,white,5);c.restore()
+  })
+ }
+ const cues=[[2.75,'potion'],[3.98,'chest'],[5.36,'clear'],[7.42,'win']];
+ function tick(now){
+  if(!waiting){
+   t=Math.min(stops[step],t+Math.max(0,now-last)/1000);
+   if(t===stops[step])promptStep()
+  }
+  if(waiting&&step===2)idle+=Math.max(0,now-last)/1000;
+  last=now;
+  if(cues.length&&t>=cues[0][0])sfx(cues.shift()[1]);
+  c.drawImage(sky,0,-640+640*smooth(progress(t,5.3,2.15)));
+  if(t<5.35)temple(t);else cosmos(t+idle);
+  for(const [x,y,r] of motes)star(x,(y+1920-now*.058*r%960)%960,r*(2+Math.sin(t*4+y)),t<5.35?gold:white);
+  for(const [at,d] of [[4.42,.24],[5.35,.49],[7.38,.38]]){
+   const opacity=1-Math.abs(t-at)/d;
+   if(opacity>0)box(0,0,540,960,`rgba(255,253,232,${opacity})`)
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
 }
 function openSquad(index=0){
  selectPreset(profile.activePreset);focusSlot=index;builder()
