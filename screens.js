@@ -14,10 +14,8 @@ function screen(name) {
 }
 
 $('#sound').onclick = () => {
- sound = !sound;
+ toggleSound();
  $('#sound').setAttribute('aria-pressed', sound);
- unlock();
- tone(660,880);
 };
 $('#full').hidden = !document.fullscreenEnabled;
 $('#full').onclick = async () => {
@@ -40,7 +38,6 @@ function buildRoster() {
    $('#portrait').src = ART.heroes[hero.art];
    $('#profile').innerHTML = '<b>'+hero.name+'</b>'+hero.skill+'<br>'+
     elements[hero.element][0]+'　 HP '+fmt(hero.hp)+'　 ATK '+hero.atk;
-   tone(520,760);
   };
   $('#roster').append(button);
  });
@@ -83,7 +80,7 @@ async function loadGame() {
 }
 
 $('#enter').onclick = async () => {
- [392,494,587,784].forEach((f,i)=>tone(f,f,.45,.045,'sine',i*.09));
+ sfx('chest');
  screen('loading');
  if (!ready) await loadGame();
  screen('home');
