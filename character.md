@@ -1,7 +1,219 @@
-# ท่าตัวละคร Moonfall Keep
+# แนวทางออกแบบตัวละคร Moonfall Keep
 
-## ท่าโจมตีในสนามฉบับ Git
+ใช้พรอมป์หลักด้านล่างทุกครั้งที่สร้างฮีโร่ บอส หรือสกินใหม่ แล้วเติมรายละเอียดเฉพาะตัวและชนิดภาพต่อท้าย เก็บเอกลักษณ์ของตัวละครเดิมให้ตรงกันทั้งหน้าเลือกทีม ภาพสกิล และสนามรบ ออกแบบตัวละครต้นฉบับ ใช้เกมอ้างอิงเฉพาะแนวภาพ
 
-แตะการ์ดโจมตีหรือใช้ BB และ SBB โดย Kael, Leon และ Aria กระโดดสูง 64 หน่วยไปหน้าเป้าใน 80% ของเวลาถึงฮิตแรก เริ่มกระโดดกลับหลังฮิตสุดท้าย 30 มิลลิวินาที ใช้เวลากลับ 250 มิลลิวินาที Mira, Sylvan และ Nyx ยืนช่องเดิม ปล่อยลูกเวทหรือลูกธนู 120 มิลลิวินาทีก่อนแต่ละฮิตไปยังจุดที่แสดงผลปะทะ
+## พรอมป์หลัก
 
-ตรวจด้วย Node.js โดยใช้ฮีโร่ 6 แบบกับชุดเวลาทดสอบเดียวกัน ครบ 3 ระดับรวม 18 กรณี ตรวจตำแหน่งกลางท่า การกลับช่อง และเวลาสิ้นสุดกระสุนแรก ยังไม่ได้ตรวจภาพในเบราว์เซอร์
+> 2D mobile JRPG chibi character art, Brave Frontier inspired squad RPG style, 2.5 to 3 heads tall proportions, sharp dark ink linework, ornate fantasy armor with intricate gold filigree and spikes, dynamic action pose leaning toward the edge of the frame, determined sharp eyes, spiky layered anime hair, vibrant cel shading with soft glowing rim light, elemental aura and energy streaks in the background, rich saturated colors, crisp game card illustration, no text, no watermark
+
+## พรอมป์สำหรับ Asset และ Sprite
+
+ต่อท้ายพรอมป์หลักด้วยพรอมป์นี้เมื่อต้องการภาพสไปรต์หรือภาพแยกเฟรม แทนรายการในวงเล็บด้วยธาตุของตัวละคร รวมถึง earth, dark และ holy ใช้ทิศทางเดียวกันทั้งคู่ และกำหนดชื่อ สี อาวุธ และลำดับช่องให้ชัดเจน
+
+> 2D game character sprite sheet, Brave Frontier art style, chibi proportions, oversized weapon, vibrant fantasy knight with [wind/water/fire/earth/spirit/poison/holy/dark/neutral] aura, dynamic attack pose, clean dark outlines, cel-shaded, transparent background (or solid white background for easy chroma key), idle animation frame, attack frame.
+
+สำหรับหน้าสุ่ม ให้สร้างกริดท่ายืนพร้อมอาวุธและท่าโจมตีที่อ่านง่ายแม้ภาพเล็ก พื้นหลังโปร่งใส เว้นขอบทุกด้าน ตรวจไม่ให้ปลายอาวุธล้ำช่อง สำหรับแอนิเมชันในสนาม ให้ใช้เลเยอร์ร่างกายกับอาวุธแยกกันตามขั้นตอนในหัวข้อถัดไป
+
+## แอนิเมชันในสนามและสกิล
+
+| ฮีโร่ | การเคลื่อนไหวและ BB | SBB |
+| --- | --- | --- |
+| Kael | ย่อเข่า ก้าวฟันดาบเพลิงไขว้ | Dragonfall · มังกรไฟและฟันลงจากด้านบน |
+| Mira | ลอยขึ้นลง โบกคทาเรียกมงกุฎน้ำแข็ง | Leviathan · อัญเชิญอสรพิษทะเล |
+| Sylvan | ย่อตัว ง้างสาย ยิงธนูเป็นชุด | Wild Hunt · ยืนยิงพร้อมกวางป่า |
+| Leon | ถ่ายน้ำหนักไปขาหน้า จับหอกสองมือแล้วพุ่งแทง | Stormfang · เสือสายฟ้าและพุ่งปิดท่า |
+| Nyx | ลอยตัว หมุนคทา เปิดวังวนเงา | Nightfall · ทะยานขึ้นพร้อมอีกาทมิฬ |
+| Aria | ตั้งดาบ ฟันเสย กางปีกแสง | Seraph Dawn · กริฟฟินและดาบพุ่งลง |
+
+- กำหนดขอบชิ้นส่วนและข้อต่อของแต่ละร่างใน `rigSpecs` บนพิกัด 512 × 512 ตรวจรอยต่อหัวไหล่ สะโพก และเข่าเมื่อยืดสุดหรือย่อสุด
+- `makeRig` แยกชิ้นส่วนครั้งเดียวตอนเริ่มเกม ส่วน `animate` คำนวณท่าพัก การลงน้ำหนัก การยกเท้า การเหวี่ยงแขน ทิศผมและผ้าคลุม `drawBody` ใช้จุดหมุนและตำแหน่งมือจับอาวุธในการวาด
+- ข้อมูล `frames`, `bbFrames` และ `sbbFrames` เป็นเวลาฐานหน่วยมิลลิวินาที ฟังก์ชัน `hitFrames` บวก `DATA.approachMs` 800 มิลลิวินาทีเพื่อแสดงเวลาฮิตของตัวนำ ส่วน `approachPlan` จัดฮิตแรกของตัวตามให้ตรงกับฮิตของตัวนำและรักษาระยะห่างระหว่างฮิตเดิม
+- `stageBurst` ใช้ฉากหลักเพียงหนึ่งฉากเมื่อออกสกิลพร้อมกัน ให้ SBB มีลำดับสูงกว่า BB แต่ยังคำนวณฮิตทุกตัวตามปกติ
+- โลโก้ ชื่อสกิล และจำนวนดาววาดใน UI แยกจากภาพ การจัดทีมและผลของ Type อยู่ใน [meta-game.md](meta-game.md)
+- ทดสอบฮีโร่หกตัวที่ 1× และ 2× ทั้งท่าปกติ BB และ SBB รวม 36 กรณี 258 ฮิต ตรวจเวลาฮิตสุดท้าย การกลับสู่ท่าพัก และการเปลี่ยนเป้าระหว่างคอมโบ
+
+
+
+## วิธีสร้างตัวถัดไป
+
+1. กำหนดชื่อ ธาตุ รูปทรงผม สีตา สัญลักษณ์บนเกราะ อาวุธ และท่าประจำตัว ให้จำได้จากเงาร่างที่ความสูง 90 พิกเซล
+2. ต่อท้ายพรอมป์หลักด้วยข้อความนี้ แทนค่าทุกช่องในวงเล็บ
+
+   `Original adult [name], [element] [role], [hair, eyes, distinguishing silhouette], [armor, emblem, palette], wielding [weapon], [signature action, attack direction], [elemental glow and trails].`
+
+3. สร้างภาพเต็มตัวก่อน ใช้ภาพนี้อ้างอิงตอนทำภาพใบหน้า ให้สีตา ทรงผม เครื่องประดับ และสีเกราะตรงกัน ภาพการ์ดใช้แสงธาตุเต็มที่ ให้ดวงตาอยู่ช่วงกลางภาพ แยกข้อความและ UI ออกจากภาพ
+4. ในสนามรบ ฮีโร่หันซ้าย บอสหันขวา แยกภาพตัวและอาวุธเป็น PNG โปร่งใส เห็นปลายผม เท้า ผ้าคลุม และปลายอาวุธครบ เว้นพื้นที่ว่างรอบตัว วาดออราและเส้นพลังในเกมเพื่อให้เคลื่อนตามท่า สำหรับสัตว์ใช้หัวและกรงเล็บใหญ่ เส้นหมึก เกราะ และแสงชุดเดียวกับฮีโร่
+5. ก่อนใช้จริง ตรวจภาพย่อ การจับด้าม แนวสายธนู จุดปล่อยเวท และทิศทางโจมตีที่ 1× และ 2× ทั้งท่าปกติ BB และ SBB รวมถึงท่าป้องกันและการคืนท่า
+
+## ตัวละครและอาวุธ
+
+| ตัวละคร | ธาตุ | จุดสังเกต | การต่อสู้ |
+| --- | --- | --- | --- |
+| Kael | ไฟ | ผมแดง ผ้าพันคอแดง เกราะดำขลิบทอง | ดาบเพลิงหนัก ฟันสลับแนว |
+| Mira | น้ำ | ผมฟ้าน้ำทะเล มงกุฎครีบ | คทาแซฟไฟร์ ปล่อยกระสุนน้ำ |
+| Sylvan | ดิน | เอลฟ์ผมเขียว ผ้าคลุมป่า | ง้างธนูใบไม้ ยิงเป็นชุด |
+| Leon | ลม | ผมทอง เกราะสายฟ้า | ดึงหอกกลับก่อนพุ่งแทง |
+| Nyx | มืด | ผมม่วง เขาโค้ง เกราะอเมทิสต์ | คทาปีกค้างคาว ส่งลูกพลังเงา |
+| Aria | ศักดิ์สิทธิ์ | ผมเงิน เครื่องประดับปีกขนนก | ดาบปีกแสง ฟันเปิดจากด้านล่าง |
+| Lune | วิญญาณ | ผมคู่สีฟ้าอมเขียว หน้ากากจิ้งจอก | วงแหวนปล่อยไฟวิญญาณ |
+| Veyra | พิษ | ผมเขียวมะนาว ผ้าพันคอม่วง | มีดคู่พุ่งฟัน |
+| Bram | ไร้ธาตุ | เคราเงิน เกราะเหล็ก | ค้อนหนักกระแทกพื้น |
+| Vespera | มืด | มังกรเกล็ดดำ คริสตัลม่วงแดง | พ่นพลังจากปาก |
+| Skadi | น้ำ | หมาป่าน้ำแข็งสองหาง เกราะทอง | กระโจนปล่อยเขี้ยวน้ำแข็ง |
+| Ignivar | ไฟ | อัศวินเขาคู่ ผ้าคลุมแดง | เงื้อดาบเพลิงแล้วฟันส่งคลื่น |
+
+## การต่อภาพเข้ากับเกม
+
+ต้นฉบับจาก imagegen อยู่ในโฟลเดอร์ `art` ของโปรเจกต์ Git ที่มีไฟล์เกม หากเปิดจากโฟลเดอร์แม่ให้ดู `Isekai Dev/art` ไฟล์ HTML ฝัง WebP สำหรับเล่นออฟไลน์ไว้แล้ว
+
+- เรียงฮีโร่ตามตารางจากซ้ายไปขวา แถวละสามคน บอสอยู่แถวเดียว อาวุธชิ้นที่เจ็ดเป็นดาบของ Ignivar
+- จับคู่ `art` ใน `DATA` กับ `ART.heroes`, `ART.faces`, `ART.foes` และ `ART.weapons` กำหนดตำแหน่งมือ จุดหมุนด้ามและความยาวใน `gear` ตรวจจุดสัมผัสกับเป้าหมายทุกครั้งที่เปลี่ยนภาพ
+- กำหนด `frames` เป็นเวลาฐานก่อนบวกเวลาเตรียมโจมตี เรียงตามเวลาปะทะ ให้จำนวนตรงกับ `hits` ท่าระยะไกลต้องปล่อยกระสุนก่อนเวลาปะทะ ใช้นาฬิกาต่อสู้ร่วมกับเสียงและดาเมจ
+
+## พรอมป์ที่ใช้สร้างชุดปัจจุบัน
+
+### heroes.png
+
+Use case stylized-concept. A single high resolution landscape 3:2 transparent production sprite atlas. Exactly SIX original adult fantasy heroes, in a precise evenly spaced THREE columns by TWO rows grid of equal square cells. 2D mobile JRPG chibi character art, Brave Frontier inspired squad RPG style, 2.5 to 3 heads tall proportions, sharp dark ink linework, ornate fantasy armor with intricate gold filigree and spikes, dynamic action pose leaning toward the edge of the frame, determined sharp eyes, spiky layered anime hair, vibrant cel shading with soft glowing rim light, elemental aura and energy streaks in the background, rich saturated colors, crisp game card illustration, no text, no watermark. READING ORDER exactly. TOP LEFT Kael male warrior fiery scarlet spiky hair, ruby eyes, red scarf flying back, black/crimson gold plate. TOP CENTER Mira female water sorceress long flowing aqua blue hair, sapphire eyes, fin tiara, layered blue and white armored dress. TOP RIGHT Sylvan male elf ranger spiky emerald hair, green eyes, pointed ears, green hood down, dark leather and emerald gold mantle. BOTTOM LEFT Leon male lightning lancer wild spiky golden blond hair, amber eyes, golden thunder armor, navy cloak. BOTTOM CENTER Nyx female demon mage long dark violet hair, purple eyes, two curved black and purple horns, black gold amethyst armor. BOTTOM RIGHT Aria female holy paladin long silver white hair, light blue eyes, feathered winged gold headpiece, white and gold plate armor. All facing and looking LEFT, three-quarter side view, full body, boots planted wide, one foot forward braced to lunge into battle, capes flying to right. These are the character BODY layers for skeletal animation, so absolutely NO weapons or props, weapons and near arm are separate layers added later. Keep fists tucked close to waist against breastplate, far arm swept back. Strong readable silhouettes, large beautiful intense anime faces. Each body centered in its own square, SAME scale, all visible head to toe with transparent padding and clear empty space between units, no touching or overlap. Background effects and elemental streaks added later in engine, only colored rim light on the sprite. Pure transparent background. No shadows, lines between cells, labels, scenery or ground.
+
+### faces.png
+
+ใช้ heroes.png เป็นภาพอ้างอิง
+
+Use case stylized-concept. Create a NEW production atlas of six matching CLOSE-UP portraits using this source sheet as character design reference. 2D mobile JRPG chibi character art, Brave Frontier inspired squad RPG style, 2.5 to 3 heads tall proportions, sharp dark ink linework, ornate fantasy armor with intricate gold filigree and spikes, dynamic action pose leaning toward the edge of the frame, determined sharp eyes, spiky layered anime hair, vibrant cel shading with soft glowing rim light, elemental aura and energy streaks in the background, rich saturated colors, crisp game card illustration, no text, no watermark. READING ORDER exactly. TOP LEFT Kael male warrior fiery scarlet spiky hair, ruby eyes, red scarf flying back, black/crimson gold plate. TOP CENTER Mira female water sorceress long flowing aqua blue hair, sapphire eyes, fin tiara, layered blue and white armored dress. TOP RIGHT Sylvan male elf ranger spiky emerald hair, green eyes, pointed ears, green hood down, dark leather and emerald gold mantle. BOTTOM LEFT Leon male lightning lancer wild spiky golden blond hair, amber eyes, golden thunder armor, navy cloak. BOTTOM CENTER Nyx female demon mage long dark violet hair, purple eyes, two curved black and purple horns, black gold amethyst armor. BOTTOM RIGHT Aria female holy paladin long silver white hair, light blue eyes, feathered winged gold headpiece, white and gold plate armor. Maintain each original costume, eye color, hair, horns, accessories in same order, now fill each square with an extreme close-up of face turned three-quarter toward RIGHT, both eyes visible, emphatic determined expressions. Faces slightly right of center, eyes at mid height, show collar and shoulders only. One continuous 1536x1024 landscape image, exact 3 columns by 2 rows equal squares, touching edge-to-edge, straight boundaries NO frames or gutters. Each tile with sumptuous luminous background in its own elemental palette (scarlet flames, blue waves, emerald leaves, golden lightning, purple stars, warm ivory light), flowing sparks and diagonal energy ribbons. High contrast ink, gorgeous detailed irises. No text or symbols. No full bodies.
+
+### bosses.png
+
+Use case stylized-concept. Ultra wide landscape 3:1 single production sprite sheet, THREE equally sized original boss characters in ONE horizontal row, one per square cell, full body with empty transparent margin, clearly separated. 2D mobile JRPG chibi character art, Brave Frontier inspired squad RPG style, 2.5 to 3 heads tall proportions, sharp dark ink linework, ornate fantasy armor with intricate gold filigree and spikes, dynamic action pose leaning toward the edge of the frame, determined sharp eyes, spiky layered anime hair, vibrant cel shading with soft glowing rim light, elemental aura and energy streaks in the background, rich saturated colors, crisp game card illustration, no text, no watermark. Adapt proportions to the beasts with slightly oversized heads. ALL facing and attacking RIGHT in side profile. Left third: Vespera, ferocious massive crouching midnight blue armored dark dragon with open fanged jaw to right, magenta crystal spines, sweeping golden horns, black bat wings folded up on left, coiled tail. Middle third: Skadi, a snarling low crouching ice wolf with thick white and sapphire spiky fur, glowing cyan eyes, ornate gold collar, blue ice crystal spines, two sweeping cyan tails. Right third: Ignivar the towering death knight, 2.8 heads tall, spiky horned closed helmet, glowing red visor slit, black crimson armor with rich golden filigree and massive pauldrons, tattered crimson cape blowing to left, wide stance, one gauntlet clenched in front of waist, NO sword as sword added separately at runtime. Strong inked contours, dramatic colored rim lighting, readable at small size. Transparent background, no shadows, no ground, no energy trails outside the figures as elemental effects layered in game. No grid, labels, borders or text. All three silhouettes fully visible, no clipping, no touching.
+
+### weapons.png
+
+Use case stylized-concept. A landscape transparent production sprite sheet for 2D mobile JRPG chibi game, EXACTLY SEVEN different gorgeous legendary weapons placed side by side in ONE horizontal row. Seven equal spaced vertical columns. Each weapon is isolated, STRAIGHT UP, vertical, blade or tip up and handle down, entirely visible top to bottom. No human figures. Same total height each. In order left to right: 1. Kael's broad red black and gold fiery greatsword with glowing orange blade edge. 2. Mira's water staff, ornate golden crescent and large sapphire gem on top, long blue shaft. 3. Sylvan's elegant curved emerald gold leaf recurve BOW facing left, no arrow and no bowstring. 4. Leon's golden long lightning spear with angular jagged luminous yellow spearhead. 5. Nyx's black staff with purple horned bat wings and brilliant purple amethyst orb on top. 6. Aria's radiant white silver sword with blue gem and golden feathered wing guard. 7. Ignivar's huge brutal jagged demonic obsidian and molten crimson greatsword, burning lava core. Ornate fantasy intricate gold filigree and spikes, sharp inky black outlines, vibrant saturated high contrast anime cel shading, shining facets. Wide chunky blades, prominent details readable as small icons. Separate objects evenly spaced, generous transparent margin, no crossing or touching. Transparent background, no text no watermark no shadows or effects outside silhouettes, no grid or panel borders.
+
+### monsters.png
+
+มอนสเตอร์ 20 ตัวแบ่งเป็น 4 แถว แถวละ 5 ตัว ตามลำดับใน `monsters` ใช้ภาพแยกใน `MOB_ART` สำหรับสนามและแผนที่ ตัว Dark Knight ใช้ดาบร่วมกับ Ignivar ผ่าน `darkBlade` ตำแหน่งและขนาดของศัตรูแต่ละตัวกำหนดใน `enterWave` ส่วนทิศทางการเข้าตีและจุดหมายของกระสุนคำนวณใน `setAttackTarget`
+
+Use case stylized-concept. ONE production transparent sprite sheet in landscape 5:4 ratio. EXACTLY TWENTY DIFFERENT small enemy monsters organized precisely in FIVE columns and FOUR rows, strict equal square cells, one character centered in each. 2D mobile JRPG chibi character art, Brave Frontier inspired squad RPG style, 2.5 to 3 heads tall proportions, sharp dark ink linework, ornate fantasy armor with intricate gold filigree and spikes, dynamic action pose leaning toward the edge of the frame, determined sharp eyes, spiky layered anime hair, vibrant cel shading with soft glowing rim light, elemental aura and energy streaks in the background, rich saturated colors, crisp game card illustration, no text, no watermark. Apply to fantasy beasts and cute yet ferocious elemental monsters with expressive sharp large eyes, chunky bodies, little spiky gold armor ornaments on each. ALL face RIGHT in three quarter attack stance looking to the RIGHT. 
+Top row (five in order): bright green leaf slime with leaf sprout, brown town rat with pink ears, golden brown flying sparrow, orange tabby alley cat, red toadstool mushroom monster.
+Second row: brown wild boar with tusks, tiny green leafy walking sapling treant, yellow and black honeybee, teal tropical reef fish, bright red crab.
+Third row: pink shrimp with curled tail, violet octopus, orange molten lava slime, black magma rock golem with bright orange cracks, red fire salamander lizard.
+Bottom row: fluffy white snow fox with cyan markings, massive spiky blue ice golem, white snowy owl in flight, purple dusk bat, chibi dark knight in midnight indigo and violet plate armor with spiky helmet glowing violet visor and empty gauntlet extended forward at waist to the RIGHT (sword added separately).
+All fully visible and exactly same scale, clear transparent margins between each unit. Keep each sprite compact so they never touch, separate rows with empty space. Transparent background with NO visible grid, no ground, no shadows, no text, no borders, no energy outside the silhouettes (elemental effects applied later).
+
+
+### guardians.png
+
+บอสชุดที่สองเรียงจากซ้ายไปขวา ไฟล์เกมฝังภาพไว้ใน `GUARDIAN_ART` และต่อท้าย `ART.foes` ตอนเริ่มเกม ใช้ `drawGuardian` วาดท่าโจมตีและ `bossSkill` คำนวณผลเมื่อโดนเป้าหมาย
+
+| ด่าน | บอส | ท่า | ผล |
+| --- | --- | --- | --- |
+| 1-5 | Giant Slime | Royal Jelly | ฟื้น HP 8% ของ HP สูงสุดหนึ่งครั้งต่อการโจมตี |
+| 2-10 | Boar King | Tusk Charge | ชนซ้ำอีก 65% ของดาเมจครั้งแรก |
+| 3-10 | Kraken | Abyssal Grip | ลดเกจ BB ของแต่ละเป้าหมาย 25 หน่วย |
+| 4-15 | Ignivar | Crimson Ruin | เผาซ้ำอีก 22% ของดาเมจครั้งแรก |
+| 5-15 | Skadi | Glacial Fang | สร้างเกราะลดดาเมจที่ได้รับ 25% ในเทิร์นถัดไป |
+| 6-20 | Vespera | Umbral Breath | ดูดเลือด 35% ของดาเมจที่ทำได้ |
+
+Use case stylized-concept. Ultra wide landscape 3:1 single production sprite sheet, THREE equally sized original boss monsters in ONE horizontal row, one per square cell, full body with empty transparent margin, clearly separated. 2D mobile JRPG chibi character art, Brave Frontier inspired squad RPG style, 2.5 to 3 heads tall proportions, sharp dark ink linework, ornate fantasy armor with intricate gold filigree and spikes, dynamic action pose leaning toward the edge of the frame, determined sharp eyes, spiky layered anime hair, vibrant cel shading with soft glowing rim light, elemental aura and energy streaks in the background, rich saturated colors, crisp game card illustration, no text, no watermark. Adapt proportions to beasts with huge heads and expressive fierce anime eyes. ALL LOOKING AND ATTACKING RIGHT in 3/4 side view.
+Left third: Giant Slime, a massive round translucent bright green and mint jelly monster with golden royal crown inset with ruby jewel, twin green leaf sprout, tiny bubbles inside, two big jelly fists, adorable but fierce.
+Middle third: Boar King, a ferocious charging brown giant wild boar with enormous curved ivory tusks, golden armored headband with a large emerald, heavy forest green and gold spiked pauldrons, bristling spiky chestnut mane, sturdy hooves.
+Right third: Kraken, a giant vivid violet and magenta octopus monarch with glaring yellow eyes and many curling muscular tentacles, aqua blue bioluminescent suckers, ornate gold coral diadem with a blue sapphire, golden cuffs.
+Battle assets only, no humanoids, no weapons. Strong inked contours, dramatic colored rim lighting, readable at small size. Pure transparent background, no shadows, no ground, no energy trails outside the figures as elemental effects layered in game. No grid, labels, borders or text. All three silhouettes fully visible, no clipping, no touching, transparent gaps between them.
+
+### spirits.png
+
+ภาพอสูรธาตุของ SBB ลำดับเดียวกับฮีโร่จากซ้ายไปขวา แถวละสามตัว ภาพต้นฉบับสร้างด้วย imagegen ในตัว
+
+Use case stylized-concept. One landscape 3:2 production atlas for six ORIGINAL summoned elemental spirits in a JRPG. 2D mobile JRPG chibi character art, Brave Frontier inspired squad RPG style, 2.5 to 3 heads tall proportions, sharp dark ink linework, ornate fantasy armor with intricate gold filigree and spikes, dynamic action pose leaning toward the edge of the frame, determined sharp eyes, spiky layered anime hair, vibrant cel shading with soft glowing rim light, elemental aura and energy streaks in the background, rich saturated colors, crisp game card illustration, no text, no watermark. Adapt style for ferocious legendary beasts as spectacular ultimate spell illustrations. Exactly 6 isolated sprites in strict regular THREE COLUMNS and TWO ROWS with equal square cells. All beasts facing LEFT, charging diagonally toward bottom left with bared teeth, graceful curved shapes, very strong dynamic silhouettes. Large head and upper body portraits, their necks and bodies flow back into tapered elemental ribbons curling up behind each head. NO humans, no letters, no type. TOP LEFT a ferocious crimson and molten orange horned fire dragon roaring fire, glints of gold. TOP CENTER an elegant roaring blue cyan aquatic sea serpent with gold crown and fin horns amid sea foam. TOP RIGHT a majestic bright emerald stag with enormous branching gold antlers and green leaf mane. BOTTOM LEFT a brilliant golden yellow electrified sabertooth tiger snarling, mane bristling with lightning. BOTTOM CENTER a fearsome dark violet raven with brilliant purple eyes and sable feathers with magenta eye patterns, wings raised, glowing amethyst crown. BOTTOM RIGHT a radiant white eagle griffin with luminous white feathered wings and gold beak, royal gold halo and cyan gemstone armor. High contrast anime cel-shading sharp dark outlines, dramatic foreshortening, rich details and saturated colors. Clear empty transparent margin around EVERY sprite, keep each centered within their own square cell, padding between silhouettes, never touch or overlap. Transparent background, no ground, no grid, no borders. Elemental effects inside the silhouettes only.
+
+### stances.png
+
+ภาพต้นฉบับสร้างด้วย imagegen ในตัว ใช้ heroes.png เป็นภาพอ้างอิง แถวแรกและแถวสามเป็นท่ายืน แถวสองและแถวสี่เป็นท่าโจมตี เมื่อบรรจุลง HTML ให้เก็บใน `ART.stances` เรียงท่ายืน 6 ตัวก่อน แล้วตามด้วยท่าโจมตี 6 ตัว
+
+Use case stylized-concept. Create an additional sprite atlas showing SIX ORIGINAL ADULT characters from the reference, retaining their identity and color palette exactly. 2D mobile JRPG chibi character art, Brave Frontier inspired squad RPG style, 2.5 to 3 heads tall proportions, sharp dark ink linework, ornate fantasy armor with intricate gold filigree and spikes, dynamic action pose leaning toward the edge of the frame, determined sharp eyes, spiky layered anime hair, vibrant cel shading with soft glowing rim light, elemental aura and energy streaks in the background, rich saturated colors, crisp game card illustration, no text, no watermark. 2D game character sprite sheet, Brave Frontier art style, chibi proportions, oversized weapon, vibrant fantasy knight with [fire/water/thunder] aura, dynamic attack pose, clean dark outlines, cel-shaded, transparent background (or solid white background for easy chroma key), idle animation frame, attack frame. The bracket is a placeholder to replace with each hero's own element. EXACTLY TWELVE fully visible figures on transparent background, evenly spaced THREE columns x FOUR rows in a portrait 3:4 atlas, equal square cells with generous transparent margin around each. ROW 1 idle poses of Kael spiky red hair and crimson scarf with flame greatsword, Mira blue hair tiara with sapphire staff, Sylvan green haired elf with leaf bow. ROW 2 repeat same three in dynamic attack poses with their respective weapons striking LEFT. ROW 3 idle poses of Leon blond gold armored lancer with lightning spear, Nyx dark violet hair horned demon with purple magic staff, Aria silver white hair winged paladin with holy sword. ROW 4 repeat those same three in leaping attack poses with their respective weapons striking LEFT. Each sprite in three-quarter view facing LEFT. No other characters or objects. No captions lines, no shadows, no ground or panel borders. Elemental light tight to weapon edge only. Keep complete weapons and character silhouettes within each cell, never overlap.
+
+
+
+## จังหวะต่อสู้และการออกคำสั่ง
+
+ดู [ระบบต่อสู้](battle.md) สำหรับลำดับเวฟ ไอเทม คริสตัล รางวัล และผลทดสอบ อัปเดตนี้ใช้ภาพ ท่า และตารางเวลาปะทะของฮีโร่เดิมทั้งหกตัว
+
+- แตะการ์ดเพื่อโจมตี ส่งหลายคนพร้อมกันได้ กดค้าง 300 มิลลิวินาทีเพื่อดูชื่อท่าแล้วปล่อยเพื่อใช้ BB หรือ SBB สูงสุดที่พร้อม ปัดซ้ายเพื่อยกเลิก ปัดขวาเลือก BB ปัดขึ้นเลือก SBB ปัดลงตั้งรับ
+- แต่ละท่าจำศัตรูใน `move.target` แตะเป้าใหม่ได้ขณะตัวก่อนยังพุ่งหรือมีคริสตัลลอยอยู่ ถ้าเป้าเดิมล้ม ให้ย้ายเฉพาะท่าที่ยังตีเป้านั้นไปศัตรูที่เลือกและยังมีชีวิตอยู่ ตัวเลขดาเมจอยู่ใกล้ตัวที่โดนจริง
+- เวฟสุดท้ายของด่านทั่วไปใช้มอนสเตอร์ในพื้นที่เป็นหัวหน้ากลุ่ม มีวงเวททองและป้าย CAPTAIN ส่วนบอสท้ายพื้นที่ใช้ท่าเดิมตามตาราง guardians.png
+- ตรวจ 6 ฮีโร่ × 3 ระดับท่า × 2 ความเร็ว รวม 36 กรณี 258 ฮิต จำนวนฮิตตรงตามตารางและไม่มีท่าหรือคริสตัลค้าง ตรวจโจมตีแยกเป้า โจมตีซ้อน ย้ายเป้าหลังล้ม และท่า SBB ของ Kael ในเบราว์เซอร์
+
+### การเข้าประสานฮิต
+
+- ใช้ค่า lead ของฮิตแรกแยกสาย Kael, Leon, Aria, Veyra และ Bram กระโดดโค้งเดียวไปลงหน้าเป้าใน 60% แรกของเวลาถึงฮิตแรก แล้วกระโดดกลับหลังฮิตสุดท้าย 64 มิลลิวินาที ใช้เวลากลับ 216 มิลลิวินาที การสลับเท้ายังใช้ตอนเดินทางระหว่างฉาก
+- Mira, Sylvan, Nyx และ Lune อยู่ประจำช่องทุกระดับท่า ใช้ท่าง้างธนูหรือร่ายเวทและคงการลอยตัวเดิมของผู้ใช้เวท ตัวที่ใช้ชุดท่าเดียวกันทำงานตามสายต้นแบบ
+- ตรวจด้วย Node.js จากโค้ดจริงทั้งโจมตีปกติ BB และ SBB ครบ 9 รูปแบบตัวละคร ทั้งตัวนำและตัวตามที่เหลือ 400 มิลลิวินาที รวม 54 กรณี 390 ฮิต ตรวจตำแหน่งระหว่างท่า จุดลงพื้น การกลับช่อง และพิกัดปลายอาวุธ ยังไม่ได้ตรวจภาพในเบราว์เซอร์
+- ตัวตามต้องมีเวลาอย่างน้อย 400 มิลลิวินาทีก่อนปะทะ ระบบใช้เวลาจาก move.strikes ร่วมกันทั้งท่าโจมตี กระสุน เสียง และดาเมจ ภาพเปิดสกิลเริ่มก่อนฮิตแรก 360 มิลลิวินาที รายละเอียดเวลาและตัวอย่างการกดอยู่ใน [battle.md](battle.md)
+- ผลเดิมก่อนปรับท่ากระโดด ตรวจท่าปกติ BB และ SBB ทั้ง 6 คนที่ 1× และ 2× รวม 36 กรณี 258 ฮิต ตรวจตำแหน่งขณะวิ่งและเวลาปล่อยกระสุน รวมถึงการกดหกคนห่างกันคนละ 200 มิลลิวินาทีตามนาฬิกาเกมบนเป้าเลือดสูง ได้ 25 ฮิตและ 17 Spark
+
+## ฮีโร่ชุดเก้าธาตุ
+
+Leon เปลี่ยนเป็นลม ใช้เอฟเฟกต์ลมหมุนปิดท่า Aria เป็นศักดิ์สิทธิ์ ทั้งคู่ยังใช้ภาพต้นฉบับเดิม
+
+| ฮีโร่ | HP / ATK ฐาน | BB เริ่มต้น | BB | SBB | ฮิตปกติ / BB / SBB |
+| --- | --- | --- | --- | --- | --- |
+| Lune | 3220 / 314 | 62% | Foxfire Rite | Spirit Procession | 5 / 8 / 11 |
+| Veyra | 3010 / 338 | 45% | Viper Dance | Venom Spiral | 5 / 8 / 11 |
+| Bram | 4320 / 490 | 30% | Iron Quake | Mountain Breaker | 3 / 6 / 9 |
+
+ใช้พรอมป์หลักและพรอมป์สไปรต์กับฮีโร่ใหม่ทั้งสาม ภาพต้นฉบับในสำเนา Git อยู่ที่ art/trio.png กริด 3 × 2 เรียง Lune, Veyra, Bram จากซ้ายไปขวา แถวบนพร้อมสู้ แถวล่างโจมตีไปทางซ้าย ดูภาพหลังแยกพื้นหลังได้ที่ art/trio-preview.png เกมฝัง WebP ใน HTML โดยใช้ภาพเต็มตัวพร้อมอาวุธสองท่าและภาพโจมตีซ้อนใน SBB ภาพใบหน้าตัดจากท่าพร้อมสู้
+
+ตรวจใน Chrome ทั้ง 9 ตัวที่ 1× และ 2× ท่าปกติ BB และ SBB รวม 54 กรณี 390 ฮิต จำนวนฮิตตรงตามข้อมูลและกลับสู่ท่าพัก ตรวจภาพในสนามและหน้าสุ่ม
+
+## ภาพยูนิตบนปุ่ม Units
+
+ใช้พรอมป์หลักกับภาพครึ่งตัวพื้นโปร่งใสใน art/units-actions.png ของโฟลเดอร์ Git เรียงซ้ายไปขวาเป็นนักรบชูกำปั้นกับลูกศรสีเขียวสำหรับ Level Up ยูนิตผมสีน้ำเงินพร้อมชุดไอเท็มประจำตัวสำหรับ Iconic Item และยูนิตผมม่วงสลายเป็นพิกเซลสำหรับ Dismantle ตรวจภาพในเมนูที่ 390×844 แล้ว ภาพเหล่านี้ใช้เฉพาะ UI ไม่มีการเพิ่มฮีโร่ลงคลัง
+
+## การจัดใบหน้าในการ์ดยูนิต
+
+prepareFaces() จัดภาพหลังโหลดเพียงครั้งเดียว ใช้ร่วมกันใน ART.faces และ images.faces ค่า x, y, ขนาดกรอบสี่เหลี่ยมคิดเป็นเปอร์เซ็นต์ของความกว้างต้นฉบับจากมุมบนซ้าย
+
+- Lune (10, 23, 75.5), Veyra (20, 22.5, 75), Bram (7.5, 23, 77)
+- อีกหกตัวใช้กรอบต้นฉบับ คลังขยายภาพใบหน้าทุกตัว 112% และเลื่อนขึ้น 3% เพื่อเว้นที่ให้ชื่อและดาว
+- ตรวจใน Chrome ที่ 540×960 ครบ 9 ตัวใน Starter, Summon, Lobby และคลัง ตรวจแถบ BB ของ Bram เห็นดวงตาอยู่ในแถบ
+
+## Kael ยืน Idle 8 ทิศ
+
+- ไฟล์แยก [art/kael-idle-8dir.png](art/kael-idle-8dir.png) อ้างอิง Kael ช่องซ้ายบนของ stances.png ใช้พรอมป์หลักและพรอมป์สไปรต์ ปรับเป็นยืนถือดาบเพลิงมุมสูง ไม่มีข้อความหรือเส้นไกด์ ยังไม่ผูกกับเกม
+- PNG RGBA 1792 × 896 ตัด 4 คอลัมน์ × 2 แถว ช่องละ 448 × 448 จากมุมซ้ายบนโดยไม่เว้นร่อง หนึ่งเฟรมต่อทิศ แถวบน ↓ ↙ ← ↖ แถวล่าง ↑ ↗ → ↘
+- ตรวจอัลฟาครบ 8 ช่อง มีขอบโปร่งใสทุกด้านอย่างน้อย 22 พิกเซล ไม่มีดาบล้ำช่อง
+
+## ภาพหน้า View Units
+แตะการ์ดใน View Units เพื่อดูภาพเต็มตัว ใช้ ART.stances ตาม h.art กว้าง 379 px ในกรอบเกมฐาน 540 px จัดชิดขวาเว้น 6 px ด้วย object-fit:contain ซ้อนหน้า ART.spirits ความทึบ 29% และวงแสงสีธาตุบนฉากปราสาท ใช้ภาพเดิมทั้งหมด ตรวจภาพทั้ง 9 ตัวใน Chrome ที่ 540×960 และตรวจการจัดหน้าซ้ำที่ 390×844
+
+## Kael เดิน 8 ทิศ
+
+- [kael-walk-8dir.png](art/kael-walk-8dir.png) เป็น PNG RGBA แยกจาก Idle ใช้พรอมป์หลักและพรอมป์สไปรต์ร่วมกับภาพ Idle ของ Kael กำหนดมุม isometric และท่าเดินถือดาบเพลิง ไม่มีเส้นไกด์หรือตัวอักษร ยังไม่ได้ผูกกับเกม
+- ขนาด 3584 × 3584 ตัดช่อง 448 × 448 จากซ้ายบน ไม่มีระยะห่าง แถวจากบนลงล่าง ↓ ↙ ← ↖ ↑ ↗ → ↘ เล่นวนคอลัมน์ 0–7 จากซ้ายไปขวาในแถวเดียว
+- ตรวจภาพรวมทั้ง 8 ทิศ ตรวจข้อมูลพิกเซลครบ 64 ช่องไม่ซ้ำกันและมีขอบโปร่งใสอย่างน้อย 16 พิกเซลทุกด้าน ยังไม่ได้ทดสอบการเดินในเกม
+
+### พื้นที่ภาพเมื่อใช้หัว Lobby
+หน้า View Units จัดภาพเต็มตัวระหว่างชื่อกับสกิล 4 แถวรวม Leader Skill ปรับความสูงตามจอ ชื่อ Ultimate Skill เป็นตัวอย่างเฉพาะหน้าแสดงผล ไม่มีการเปลี่ยนท่าต่อสู้ ตรวจครบ 9 ตัวที่ 390×844, 540×960 และ 768×1024 ช่องภาพและค่าสถานะอยู่ในกรอบ
+
+## มอนสเตอร์เข้าทีมและแถบดาว
+ใช้ภาพมอนสเตอร์เดิม 20 ตัวในคลัง หน้า Formations และสนามรบ ลงทีมผ่าน Formations หลังชนะด่านทั่วไป ใช้จังหวะโจมตีระยะประชิดของ Bram กับภาพมอนสเตอร์หันเข้าหาศัตรูและชื่อสกิลของตัวเอง ค่าฐาน HP 3,000 ATK 300 ก่อนคูณดาวและ Genetic
+ฮีโร่เดิม 9 ตัวมี 7 ช่องดาว ส่วนมอนสเตอร์ 1★ มี 3 ช่อง และ 2★ มี 4 ช่อง ดาวเต็มใช้ทองที่ 1–5 แดงที่ 6 และม่วงที่ 7 ดาวว่างใช้ ☆ ตรวจหน้ารายตัวทั้ง 29 ตัวที่เพดานดาวใน Chrome ขนาด 540×886 ไม่พบชื่อหรือช่องดาวล้นกรอบ และทดสอบนำ Leaf Slime เข้าสนาม
+
+## ฮีโร่ 3★ เพิ่ม 27 ตัว
+ใช้พรอมป์หลักและพรอมป์ Sprite สร้างภาพโปร่งใสสามแผ่น แผ่นละสามแถวหกช่อง แต่ละตัวมีท่ายืนและโจมตีหันซ้ายติดกัน เก็บ WebP 288×288 และไอคอนใน extraArt ภายใน index.html
+
+| ธาตุ | ฮีโร่เพิ่มเรียงตามภาพ |
+|---|---|
+| ไฟ | Rhea, Orin, Sol |
+| น้ำ | Neri, Finn, Isla |
+| ดิน | Rowan, Terra, Moss |
+| ลม | Zeph, Gale, Sora |
+| มืด | Nox, Dain, Lilith |
+| ศักดิ์สิทธิ์ | Elia, Lucan, Astra |
+| วิญญาณ | Yuna, Ren, Faye |
+| พิษ | Vex, Iris, Kiro |
+| ไร้ธาตุ | Aldo, Edda, Rook |
+
+recruits กำหนดชื่อและสกิล BB/SBB ใช้จังหวะฮิต การเคลื่อนที่ และเอฟเฟกต์ของฮีโร่เดิมธาตุเดียวกัน art ระบุรูปแบบต่อสู้ portrait ระบุภาพเฉพาะตัว frame ระบุเฟรมยืน ตามด้วยเฟรมโจมตี คูณ HP ตามลำดับด้วย 1.13, 0.91, 1.04 และ ATK ด้วย 0.93, 1.10, 0.98 ปัดเป็นจำนวนเต็ม ปรับเกจเริ่มต้น −8, 0, +8
+ตรวจภาพ 54 ช่อง ไอคอนฮีโร่ไม่ซ้ำ 36 ภาพ ทดสอบ Chrome ทีมจำลอง 9 กลุ่ม กลุ่มละสามตัว สั่งโจมตีปกติ BB และ SBB พร้อมวาดสนามครบ 81 คำสั่ง
