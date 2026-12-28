@@ -155,7 +155,6 @@ header .control{height:41px;width:55px;border-radius:8px}
 #box button:disabled{filter:grayscale(1) brightness(.6)}
 #box .line{font:19px/2 Arial,Tahoma;border-bottom:1px solid #8093bb44}#box h3{margin:12px 0 6px}
 #box .line b{color:#ffe6a0}
-#box .medal{margin:0 auto 12px;font-size:66px}
 #box .danger:before{background:linear-gradient(#ce5532,#78172d)}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.16)}}
 /* Home */
@@ -605,6 +604,28 @@ header .control{height:41px;width:55px;border-radius:8px}
 .currencyRow b{margin-left:auto;color:white}
 .currencyRow small{display:block;font:16px Tahoma;color:#b6c7e0}
 .currencyRow .future{color:#aab8d1;font-size:25px}
+/* Battle summary: rewards as icons, two buttons per row. */
+#box:has(.result){display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:22px}
+#box:has(.result) h2{margin:0}
+#box:has(.result) :is(h2,.result){grid-column:1/-1}
+#box:has(.result) button{margin:0;padding:0 4px;font-size:16px;letter-spacing:0}
+#box:has(.result) button:nth-of-type(1):nth-last-of-type(3){grid-column:1/-1}
+.result{display:grid;gap:10px;line-height:1.3}
+.levelUp{display:flex;justify-content:space-between;padding:7px 12px;border:1px solid #ffda71;border-radius:9px;background:linear-gradient(#5b4413,#2b1d0a);font:bold 16px Arial,Tahoma;color:#fff2cf}
+.levelUp b{color:#ffdb77}
+.newUnit{display:flex;align-items:center;gap:14px;padding:6px 10px;text-align:left;border:1px solid #e8ae56;border-radius:9px;background:linear-gradient(#24406f,#0b142d)}
+.newUnit img{width:64px;height:64px;object-fit:contain}
+.newUnit :is(small,b,i){display:block;font:bold 18px/1.35 Tahoma,Arial;color:#fff2cf}
+.newUnit small{font-size:14px;color:#c3d1ea}
+.newUnit i{color:#ffdb77}
+.gains{display:flex;gap:8px}
+.gains span{flex:1;display:grid;justify-items:center;gap:5px;padding:9px 2px;border:1px solid #8093bb66;border-radius:9px;background:#0a142bb0}
+.gains span>:first-child{width:34px;height:34px;left:auto;display:grid;place-items:center;font:bold 22px/1 Arial}
+.gains b{font:bold 17px Arial;color:#ffe6a0}
+.gains span>.expBadge{width:44px;font:900 14px/1 Arial;border-radius:9px;border:2px solid #ffe796;color:#fff;background:linear-gradient(#fff59e,#f9a437 37%,#ab4207 54%,#ff9634);text-shadow:0 1px 2px #000,0 0 2px #000}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;font:15px/1.5 Arial,Tahoma;color:#c3d1ea}
+.totals span{display:flex;justify-content:space-between}
+.totals b{color:#fff}
 .folioTop #metaBack{width:84px;height:44px;font:bold 18px Tahoma}
 .folioTop #metaBack:before{border-radius:8px}
 .folio{min-height:0;display:grid;grid-template-rows:68px minmax(0,1fr) auto;text-align:left;background:linear-gradient(155deg,#13254a88,#050a20)}
@@ -734,6 +755,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 <script>if(new URLSearchParams(location.search).has("admin"))document.documentElement.className="admin"</script>
 <link rel="stylesheet" href="materials.css">
 <link rel="stylesheet" href="dungeons.css">
+<link rel="stylesheet" href="daily.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -856,6 +878,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 </main>
 <script src="materials.js"></script>
 <script src="dungeons.js"></script>
+<script src="daily.js"></script>
 <script src="game-config.js"></script>
 <script>
 "use strict";
@@ -1174,10 +1197,22 @@ function startTurn(){
 
 
 // Economy values the back office can change.
-const rules={maxEnergy:30,energyMinutes:5,orbsPerKill:100,expPerKill:10,goldPerKill:100,winTokens:1,summonPrice:5,hirePrice:1000,dailyGold:1000,dailyTokens:5,
+const rules={maxEnergy:50,energyPerLevel:5,energyMinutes:3,orbsPerKill:100,expPerKill:10,goldPerKill:100,winTokens:1,summonPrice:5,hirePrice:1000,dailyGold:1000,dailyOrbs:1000,dailyTokens:5,
  dungeonEnergy1:5,dungeonEnergy2:10,dungeonEnergy3:15,dungeonEnergy4:20,dungeonExtra:1};
 const energyInterval=()=>rules.energyMinutes*60000;
-const battleEnergy=()=>dungeon?dungeonCost(dungeon.rank):1;
+// Going from level n to n+1 takes n*100 EXP, so level n starts at 50*n*(n-1) total EXP.
+const levelStart=n=>50*n*(n-1);
+const playerLevel=()=>Math.floor((1+Math.sqrt(1+profile.xp*2/25))/2);
+// rules.maxEnergy is the cap at player level 1.
+const maxEnergy=()=>rules.maxEnergy+(playerLevel()-1)*rules.energyPerLevel;
+// An uncleared stage costs 1. Farming a cleared one costs (stage+8)/3 rounded up, where stage is the number
+// within its area: 7 for 5-7. A lower cap from the back office must not lock a stage for good.
+function questEnergy(id=stageId()){
+ if(id>=profile.completed)return 1;
+ const stage=id-stages.findLast(area=>area.start<=id).start+1;
+ return Math.min(maxEnergy(),Math.ceil((stage+8)/3))
+}
+const battleEnergy=()=>dungeon?dungeonCost(dungeon.rank):questEnergy();
 function friendUnit(entry){
  if(!entry||typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>60)return;
  const {hero,stars,level,type}=entry;
@@ -1231,7 +1266,7 @@ function startBattle(waves,continueAuto,helper){
  if(!dungeon&&!unlocked(currentStage(),level))return false;
  const now=Date.now(),energy=battleEnergy();
  if(stageEnergy(now)<energy){
-  const minutes=Math.ceil((profile.energyFullAt-(rules.maxEnergy-energy)*energyInterval()-now)/60000);
+  const minutes=Math.ceil((profile.energyFullAt-(maxEnergy()-energy)*energyInterval()-now)/60000);
   openBox('Energy ไม่พอ','<p>ต้องใช้ '+energy+' Energy · ครบในอีกประมาณ '+minutes+' นาที</p>',[['เลือกด่าน',()=>returnToList()],['กลับหน้าหลัก',goHome]]);
   return false
  }
@@ -1247,8 +1282,8 @@ function startBattle(waves,continueAuto,helper){
  if($('#field').hidden)frameId=requestAnimationFrame(frame);
  lobby.hidden=world.hidden=true;$('#field').hidden=$('#panel').hidden=false;resize();
  $('#field').style.setProperty('--scene','url("'+MAP_ART.scenes[dungeon?dungeon.info.scene:stageIndex]+'")');
- events=[];fx=[];flight=[];history=[];combo=null;banner=null;shaking=0;auto=continueAuto;clock=0;turn=wave=0;items=supplies.map(item=>item.amount);
- selectedItem=-1;stats={gold:0,bonus:0,crystals:0,hearts:0,hits:0,damage:0,sparks:0,best:0,bursts:0};
+ events=[];fx=[];flight=[];history=[];combo=null;banner=null;shaking=0;auto=continueAuto;clock=0;turn=wave=0;items=supplies.map(item=>item.amount&&item.amount+itemStock(item));
+ selectedItem=-1;stats={gold:0,hits:0,damage:0,sparks:0,best:0,bursts:0};
  party=members.map((h,i)=>{
   const [x,y]=DATA.formation[h.helper?5:i];
   return {...h,i,max:h.hp,energy:h.bb,x,y,color:elements[h.element][1],hurt:-999}
@@ -1645,8 +1680,8 @@ function dropCrystal(x,y,heart){
  schedule(c.duration,()=>{
   flight.splice(flight.indexOf(c),1);
   if(!dest.hp){update();checkEnd();return}
-  if(heart){stats.hearts++;heal(dest,DATA.hc)}
-  else{stats.crystals++;dest.energy=Math.min(2*DATA.bbCost,dest.energy+DATA.bc)}
+  if(heart)heal(dest,DATA.hc);
+  else dest.energy=Math.min(2*DATA.bbCost,dest.energy+DATA.bc)
   sfx(heart?'heart':'crystal',dest.x,.21);
    dest.glow=clock;dest.pink=heart;
   const cancelItem=selectedItem>=0&&!party.some(h=>itemAccepts(selectedItem,h));
@@ -1679,7 +1714,7 @@ function checkEnd(){
 function openTreasure(){
  if(phase!=='loot'||paused)return;
  const gold=battleWaves[wave].treasure;
- stats.bonus+=gold;stats.gold+=gold;sfx('chest');
+ stats.gold+=gold;sfx('chest');
  floating('+'+gold+' Gold',130,290,'#ffe889',30);
  travelOn()
 }
@@ -1787,16 +1822,25 @@ function finish(win){
   profile.wins++;profile.gems+=rules.winTokens;
   if(firstClear)profile.completed++
  }
+ const oldLevel=playerLevel();
  profile.gold+=stats.gold;profile.xp+=cleared*rules.expPerKill;profile.expOrbs+=cleared*rules.orbsPerKill;
+ const levelUp=playerLevel()>oldLevel;
+ if(levelUp)profile.energyFullAt=0;
  saveProfile();
  phase=win?'win':'loss';update();
  sfx(win?'win':'loss');
- const actions=[['เลือกด่าน',()=>returnToList(firstClear)],['เล่นอีกครั้ง · '+battleEnergy()+' Energy',reset],['กลับหน้าหลัก',goHome]];
- if(win&&!dungeon&&stageId()+1<totalStages)actions.unshift(['ด่านถัดไป · 1 Energy ›',nextStage,'startFight nextStage']);
- openBox(win?'VICTORY':'DEFEAT','<svg class="medal"><use href="#blades"/></svg><b>'+stageCode()+' · '+battleTitle()+'</b>'+
+ const next=win&&!dungeon&&stageId()+1<totalStages;
+ const actions=[['เล่นอีกครั้ง · '+battleEnergy()+' Energy',reset,next?'':'startFight'],['เลือกด่าน',()=>returnToList(firstClear)],['กลับหน้าหลัก',goHome]];
+ if(next)actions.unshift(['ด่านถัดไป · '+questEnergy(stageId()+1)+' Energy ›',nextStage,'startFight']);
+ const gains=[['EXP',cleared*rules.expPerKill,'<i class="expBadge">EXP</i>'],['Gold',stats.gold,currencyIcon('gold')],
+  ['Exp Orbs',cleared*rules.orbsPerKill,currencyIcon('expOrbs')],...(win?[['Token',rules.winTokens,currencyIcon('gems')]]:[])];
+ const totals=[['ศัตรู',cleared+' / '+battleWaves.flat().length],['เทิร์น',turn],['ดาเมจ',fmt(stats.damage)],['คอมโบ',stats.best],['Spark',stats.sparks],['BB',stats.bursts]];
+ openBox(win?'VICTORY':'DEFEAT','<div class="result"><b>'+stageCode()+' · '+battleTitle()+'</b>'+
+  (levelUp?'<div class="levelUp"><b>LEVEL UP</b><span>Lv. '+oldLevel+' → '+playerLevel()+'</span><span>Energy '+maxEnergy()+' / '+maxEnergy()+'</span></div>':'')+
   (drops?dropTiles(drops):'')+
-  (reward?row('ยูนิตใหม่',DATA.heroes[reward.hero].name+' · '+starText(reward.stars)):'')+row('กำจัดศัตรู',cleared+' / '+battleWaves.flat().length)+row('จำนวนเทิร์น',turn)+row('ดาเมจรวม',fmt(stats.damage))+row('คอมโบสูงสุด',stats.best+' Hits')+row('Spark',stats.sparks)+row('Brave Burst',stats.bursts)+
-  row('คริสตัล',stats.crystals+' BC · '+stats.hearts+' HC')+row('Gold จากหีบ',fmt(stats.bonus))+row('Exp Orbs',fmt(cleared*rules.orbsPerKill))+row('รวมรางวัล',cleared*rules.expPerKill+' EXP · '+fmt(stats.gold)+' Gold'+(win?' · '+rules.winTokens+' Token':'')),
+  (reward?'<div class="newUnit"><img alt="" src="'+unitArt(DATA.heroes[reward.hero],ART.faces)+'"><div><small>ยูนิตใหม่</small><b>'+DATA.heroes[reward.hero].name+'</b><i>'+starText(reward.stars)+'</i></div></div>':'')+
+  '<div class="gains">'+gains.map(([name,amount,icon])=>'<span role="img" aria-label="'+name+' '+fmt(amount)+'">'+icon+'<b>+'+fmt(amount)+'</b></span>').join('')+'</div>'+
+  '<div class="totals">'+totals.map(([name,value])=>'<span>'+name+' <b>'+value+'</b></span>').join('')+'</div></div>',
   actions)
 }
 function row(a,b){return '<div class="line">'+a+'<b>'+b+'</b></div>'}
@@ -1895,7 +1939,7 @@ function useItem(i){
 function applyItem(slot){
  const i=selectedItem,h=party[slot];
  if(!playerInput()||i<0||!items[i]||!itemAccepts(i,h))return;
- selectedItem=-1;items[i]--;
+ selectedItem=-1;items[i]--;spendStock(supplies[i],items[i]);
  const {effect,power}=supplies[i],{sound}=itemEffects[effect],whole=effect.endsWith('All');
  itemEffects[effect].use(h,power);
  for(const m of whole?living():[h]){m.glow=clock;m.pink=sound!=='elixir'}
@@ -4067,20 +4111,21 @@ function saveProfile(){
  try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{}
 }
 function stageEnergy(now=Date.now()){
- return Math.max(0,rules.maxEnergy-Math.max(0,Math.ceil((profile.energyFullAt-now)/energyInterval())))
+ return Math.max(0,maxEnergy()-Math.max(0,Math.ceil((profile.energyFullAt-now)/energyInterval())))
 }
 function refreshEnergy(){
- const now=Date.now(),left=stageEnergy(now);
- const seconds=Math.ceil((profile.energyFullAt-now-(rules.maxEnergy-left-1)*energyInterval())/1000);
- $('#refill').textContent=left===rules.maxEnergy?'FULL':'+1 Energy · '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
- $('#stageEnergy').textContent=left+' / '+rules.maxEnergy;
- scaleBar($('#energyFill'),left/rules.maxEnergy)
+ const now=Date.now(),left=stageEnergy(now),max=maxEnergy();
+ const seconds=Math.ceil((profile.energyFullAt-now-(max-left-1)*energyInterval())/1000);
+ $('#refill').textContent=left===max?'FULL':'+1 Energy · '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+ $('#stageEnergy').textContent=left+' / '+max;
+ scaleBar($('#energyFill'),left/max)
 }
 function refreshProfile(){
  refreshEnergy();
- $('#level').textContent=1+Math.floor(profile.xp/100);
- $('#xp').textContent=profile.xp%100+' / 100';
- scaleBar($('#xpFill'),profile.xp%100/100);
+ const now=playerLevel(),gained=profile.xp-levelStart(now),needed=now*100;
+ $('#level').textContent=now;
+ $('#xp').textContent=gained+' / '+needed;
+ scaleBar($('#xpFill'),gained/needed);
  $('#tier').textContent=profile.wins>=10?'Master':profile.wins>=3?'Knight':'Rookie';
  for(const key of ['expOrbs','gold','gems'])$('#'+key).textContent=fmt(profile[key]);
  refreshChest()
@@ -4090,20 +4135,7 @@ function refreshChest(){
  $('#daily').classList.toggle('readyChest',seconds<=0);
  $('#claim').textContent=seconds>0?new Date(seconds*1000).toISOString().slice(11,19):'CLAIM'
 }
-function dailyChest(){
- refreshChest();
- const available=Date.now()>=profile.claimed;
- openBox('DAILY CHEST','<img class="preview" alt="" src="'+HOME_ART.chest+'">'+
-  row('Gold',fmt(rules.dailyGold))+row('Token',fmt(rules.dailyTokens))+
-  '<p>'+(available?'รับรางวัลประจำวันได้แล้ว':'รับรางวัลแล้ว กลับมาเปิดหีบใหม่ได้ใน '+$('#claim').textContent)+'</p>',
-  available?[['รับรางวัล',()=>{
-   if(Date.now()>=profile.claimed){
-    profile.gold+=rules.dailyGold;profile.gems+=rules.dailyTokens;profile.claimed=Date.now()+86400000;
-    saveProfile();refreshProfile();sfx('chest')
-   }
-   closeBox()
-  }],['กลับ',closeBox]]:[['กลับ',closeBox]])
-}
+const currencyIcon=key=>document.getElementById(key)?.previousElementSibling.outerHTML;
 const currencies=[
  ['gold','Gold','ใช้เพิ่มดาวยูนิต'],
  ['gems','Token','ใช้ในการอัญเชิญยูนิต'],
@@ -4121,7 +4153,7 @@ function currencyList(){
   box.querySelector('button:enabled')?.focus({preventScroll:true})
  };
  const entries=currencies.map(([key,name,description])=>{
-  const icon=document.getElementById(key)?.previousElementSibling.outerHTML||'<span class="future">◇</span>';
+  const icon=currencyIcon(key)||'<span class="future">◇</span>';
   return `<div class="currencyRow">${icon}<div>${name}<small>${description||'ยังไม่เปิดใช้งาน'}</small></div><b>${description?fmt(profile[key]):'—'}</b></div>`
  });
  openBox('Currencies',entries.join(''),[['กลับ',back]])
@@ -4150,8 +4182,8 @@ function showList(title,units,art,select){
 
 function bossList(){showList('BOSSES',stages.map(s=>DATA.bosses[s.guardian]),enemyPortraits,i=>bossInfo(stages[i].guardian))}
 function itemList(){
- openBox('ITEMS','<img class="preview" alt="" src="'+HOME_ART.items+'"><p>ไอเทมที่ได้รับเมื่อเริ่มเควสต์ ใช้ร่วมกันทุกเวฟในด่าน</p>'+
-  supplies.filter(item=>item.amount).map(item=>row(item.name+' ×'+item.amount,itemText(item,'detail'))).join(''),[['กลับ',closeBox]])
+ openBox('ITEMS','<img class="preview" alt="" src="'+HOME_ART.items+'"><p>ไอเทมที่ได้รับเมื่อเริ่มเควสต์ ใช้ร่วมกันทุกเวฟในด่าน ของในคลังได้จาก Daily Chest และใช้ต่อเมื่อของฟรีหมด</p>'+
+  supplies.filter(item=>item.amount).map(item=>row(item.name+' ×'+item.amount+(itemStock(item)?' <small>คลัง +'+fmt(itemStock(item))+'</small>':''),itemText(item,'detail'))).join(''),[['กลับ',closeBox]])
 }
 function changeSpeed(){
  speed=speed===1?2:1;$('#speed span').textContent=speed+'x';$('#speed').classList.toggle('active',speed===2)
@@ -4481,8 +4513,8 @@ const configFields={
  summons:{name:words(16),rates:{kind:'rates',ok:v=>Array.isArray(v)&&v.length>0&&v.every(r=>Array.isArray(r)&&whole(3,7).ok(r[0])&&whole(1,100).ok(r[1]))&&
   new Set(v.map(r=>r[0])).size===v.length&&v.reduce((sum,r)=>sum+r[1],0)===100}},
  tiers:{power:decimal(.1,10),cost:whole(0,9999999)},
- rules:{maxEnergy:whole(1,999),energyMinutes:whole(1,1440),orbsPerKill:whole(0,99999),expPerKill:whole(0,9999),goldPerKill:whole(0,99999),winTokens:whole(0,999),
-  summonPrice:whole(0,9999),hirePrice:whole(0,999999),dailyGold:whole(0,999999),dailyTokens:whole(0,9999),
+ rules:{maxEnergy:whole(1,999),energyPerLevel:whole(0,99),energyMinutes:whole(1,1440),orbsPerKill:whole(0,99999),expPerKill:whole(0,9999),goldPerKill:whole(0,99999),winTokens:whole(0,999),
+  summonPrice:whole(0,9999),hirePrice:whole(0,999999),dailyGold:whole(1,999999),dailyOrbs:whole(1,999999),dailyTokens:whole(1,9999),
   dungeonEnergy1:whole(1,999),dungeonEnergy2:whole(1,999),dungeonEnergy3:whole(1,999),dungeonEnergy4:whole(1,999),dungeonExtra:whole(0,99)}
 };
 const byId=list=>Object.fromEntries(list.map((entry,i)=>[entry.id??String(i),entry]));
@@ -4702,7 +4734,7 @@ function previewLevel(n,waves){
  level=n;
  const count=waves.flat().length,guardian=waves.at(-1).find(enemy=>enemy.elite);
  openBox('STAGE '+stageCode(),'<strong>'+missionTitles[stageIndex][n-1]+'</strong><div class="waveList">'+waveRows(waves)+'</div>'+
-  row('รวม',waves.length+' เวฟ · ศัตรู '+count+' ตัว')+row('Energy',stageEnergy()+' / '+rules.maxEnergy+' · ใช้ 1 ต่อครั้ง')+row('รางวัลเมื่อชนะ',guardian?(stageIndex>=3?'ฮีโร่ 4★':'ฮีโร่ 3★'):monsters[waves[0][0].art].name+' '+DATA.heroes[monsters[waves[0][0].art].unit].startStars+'★')+row('Exp Orbs',fmt(count*rules.orbsPerKill))+row('รางวัลหลัก',count*10+' EXP · '+fmt(count*100)+' Gold · 1 Token')+
+  row('รวม',waves.length+' เวฟ · ศัตรู '+count+' ตัว')+row('Energy',stageEnergy()+' / '+maxEnergy()+' · ใช้ '+questEnergy()+' ต่อครั้ง')+row('รางวัลเมื่อชนะ',guardian?(stageIndex>=3?'ฮีโร่ 4★':'ฮีโร่ 3★'):monsters[waves[0][0].art].name+' '+DATA.heroes[monsters[waves[0][0].art].unit].startStars+'★')+row('Exp Orbs',fmt(count*rules.orbsPerKill))+row('รางวัลหลัก',count*10+' EXP · '+fmt(count*100)+' Gold · 1 Token')+
   (guardian?'<p><strong>'+guardian.name+' · '+guardian.skill+'</strong><br>'+guardian.effect+'</p>':''),
   [['เริ่มต่อสู้',()=>chooseHelper(h=>startBattle(waves,false,h)),'startFight'],['กลับ',closeBox]])
 }

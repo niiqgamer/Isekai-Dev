@@ -22,7 +22,7 @@ const materialUnit = (family,stars) => materialUnits.find(unit => unit.family ==
 const dungeonCode = () => 'D'+dungeon.rank;
 const dungeonTitle = () => materialUnit(dungeon.family,1).name+' · '+dungeonRanks[dungeon.rank-1].name;
 // A lower Energy cap from the back office must not lock a rank for good.
-const dungeonCost = rank => Math.min(rules.maxEnergy,rules['dungeonEnergy'+rank]);
+const dungeonCost = rank => Math.min(maxEnergy(),rules['dungeonEnergy'+rank]);
 
 function dungeonDrops(family,rank) {
  const drops = [{unit:materialUnit(family,rank), count:1}];
@@ -82,7 +82,7 @@ function dailyDungeons() {
 function dungeonLevels(info,family = info.families[0]) {
  dungeon = null;
  openBox(info.name.toUpperCase(),'<div class="dungeonElements" role="group" aria-label="เลือกธาตุ"></div>'+
-  row('Energy',stageEnergy()+' / '+rules.maxEnergy)+'<div class="dungeonList"></div>',[['กลับ',dailyDungeons]]);
+  row('Energy',stageEnergy()+' / '+maxEnergy())+'<div class="dungeonList"></div>',[['กลับ',dailyDungeons]]);
  if (info.families.length > 1) for (const key of info.families) {
   const {element} = materialUnit(key,1), button = document.createElement('button');
   button.innerHTML = orb(element)+elements[element][0];
@@ -120,7 +120,7 @@ function previewDungeon(run) {
   chooseHelper(helper => startBattle(waves,false,helper));
  }
  openBox(dungeonTitle(),'<div class="waveList">'+waveRows(waves,'ด่าน')+'</div>'+
-  row('Energy',stageEnergy()+' / '+rules.maxEnergy+' · ใช้ '+cost+' ต่อรอบ')+
+  row('Energy',stageEnergy()+' / '+maxEnergy()+' · ใช้ '+cost+' ต่อรอบ')+
   row('รางวัลต่อสู้',count*rules.expPerKill+' EXP · '+fmt(count*rules.goldPerKill)+' Gold · '+fmt(count*rules.orbsPerKill)+' Exp Orbs')+
   '<h3>รางวัลการันตีเมื่อชนะ</h3>'+dropTiles(dungeonDrops(run.family,run.rank)),
   [[ready ? 'เริ่มต่อสู้' : 'Energy ไม่พอ',ready && enter,'startFight'],['กลับ',back]]);
