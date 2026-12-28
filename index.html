@@ -3202,29 +3202,40 @@ function openCodex(event){
  const locked=[...game.children].filter(el=>!el.inert);
  locked.forEach(el=>el.inert=true);
  panel.innerHTML=`<div class="galleryHead"><button class="control" id="galleryBack">‹ Units</button><h2>Codex</h2><span id="galleryCount"></span></div>
- <div id="galleryFilters">${['ทั้งหมด','ฮีโร่','มอนสเตอร์','ในคลัง'].map((label,i)=>`<button data-gallery-tab="${i}">${label}</button>`).join('')}</div>
+ <div id="galleryFilters">${['ทั้งหมด','ฮีโร่','มอนสเตอร์','ในคลัง','วัตถุดิบ'].map((label,i)=>`<button data-gallery-tab="${i}">${label}</button>`).join('')}</div>
  <div id="galleryGrid"></div>
  <div id="galleryView" hidden><div id="galleryModes"><button>ใบหน้า</button><button>ท่ายืน</button><button>โจมตี</button></div><img id="galleryArt" alt=""><h3></h3><div id="galleryInfo"></div><div id="gallerySkill"></div>
  <div id="galleryNav"><button class="control" aria-label="ตัวก่อนหน้า">‹</button><span></span><button class="control" aria-label="ตัวถัดไป">›</button></div></div>`;
  game.append(panel);
  const grid=$('#galleryGrid'),view=$('#galleryView'),tabs=$('#galleryFilters'),back=$('#galleryBack');
- const ids=[...legendaryIds,...monsters.map(m=>m.unit)];
+ const fighters=[...legendaryIds,...monsters.map(m=>m.unit)].map(id=>({id,hero:DATA.heroes[id]}));
+ const materials=materialUnits.map(material=>({material}));
  const owned=new Set(profile.collection.filter(u=>!u.spent).map(u=>u.hero));
  let list=[],index=0,scroll=0,mode=0;
  const modes=$('#galleryModes');
  function showPose(){
-  const h=DATA.heroes[list[index]],art=$('#galleryArt'),i=galleryIndex(h);
-  art.src=[galleryFaces,poseUrls,strikeUrls][mode][i];art.alt=h.name;
-  art.classList.toggle('fullPose',mode!==0);art.style.setProperty('--tint',elements[h.element][2]);
+  const {hero,material}=list[index],unit=hero||material,art=$('#galleryArt');
+  modes.children[2].hidden=!!material;
+  modes.children[1].textContent=material?'เต็มตัว':'ท่ายืน';
+  if(material&&mode===2)mode=0;
+  art.src=material ? [material.portrait,material.lobbyArt][mode] : [galleryFaces,poseUrls,strikeUrls][mode][galleryIndex(hero)];
+  art.alt=unit.name;
+  art.classList.toggle('materialFace',!!material&&mode===0);
+  art.classList.toggle('face-right',!!material&&mode===0&&material.family==='awaken'&&material.stars>=3);
+  art.classList.toggle('fullPose',mode!==0);
+  art.style.setProperty('--tint',unit.element?elements[unit.element][2]:'#654522');
   [...modes.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===mode)))
  }
  ;[...modes.children].forEach((b,j)=>b.onclick=()=>{mode=j;showPose()});
  function browse(tab){
-  list=ids.filter(id=>[true,DATA.heroes[id].mob==null,DATA.heroes[id].mob!=null,owned.has(id)][tab]);
+  if(tab===0)list=[...fighters,...materials];
+  else if(tab===4)list=materials;
+  else if(tab===3)list=fighters.filter(({id})=>owned.has(id));
+  else list=fighters.filter(({hero})=>tab===1?hero.mob==null:hero.mob!=null);
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(+b.dataset.galleryTab===tab));
   $('#galleryCount').textContent=list.length+' ตัว';
-  grid.innerHTML=list.map((id,i)=>{
-   const h=DATA.heroes[id];
+  grid.innerHTML=list.map(({hero:h,material:m},i)=>{
+   if(m)return `<button class="materialEntry" data-portrait="${i}" aria-label="${m.name} ${m.stars} ดาว"><img alt="" class="${m.family==='awaken'&&m.stars>=3?'face-right':''}" src="${m.portrait}">${m.element?orb(m.element):''}${m.name}<span>${'★'.repeat(m.stars)}</span></button>`;
    return `<button data-portrait="${i}"><img alt="" src="${galleryFaces[galleryIndex(h)]}">${orb(h.element)}${h.name}</button>`
   }).join('');
   grid.scrollTop=0
@@ -3232,12 +3243,18 @@ function openCodex(event){
  function show(n){
   if(view.hidden)scroll=grid.scrollTop;
   index=(n+list.length)%list.length;
-  const h=DATA.heroes[list[index]];
+  const {id,hero:h,material:m}=list[index];
   grid.hidden=tabs.hidden=true;view.hidden=false;back.textContent='‹ Codex';
   showPose();
-  view.querySelector('h3').innerHTML=orb(h.element)+h.name;
-  $('#galleryInfo').textContent=elements[h.element][0]+' · '+(h.mob==null?'ฮีโร่':'มอนสเตอร์')+' · '+(owned.has(list[index])?'มีในคลัง':'ยังไม่มีในคลัง');
-  $('#gallerySkill').textContent=h.skill+(h.mob==null?'  /  '+secondSkill(h):'');
+  if(m){
+   view.querySelector('h3').innerHTML=(m.element?orb(m.element):'')+m.name;
+   $('#galleryInfo').textContent='วัตถุดิบ · '+m.stars+' ดาว'+(m.element?' · '+elements[m.element][0]:'');
+   $('#gallerySkill').textContent='★'.repeat(m.stars);
+  }else{
+   view.querySelector('h3').innerHTML=orb(h.element)+h.name;
+   $('#galleryInfo').textContent=elements[h.element][0]+' · '+(h.mob==null?'ฮีโร่':'มอนสเตอร์')+' · '+(owned.has(id)?'มีในคลัง':'ยังไม่มีในคลัง');
+   $('#gallerySkill').textContent=h.skill+(h.mob==null?'  /  '+secondSkill(h):'');
+  }
   $('#galleryNav span').textContent=(index+1)+' / '+list.length;
   if(!panel.contains(document.activeElement)||grid.contains(document.activeElement))back.focus()
  }

@@ -59,3 +59,10 @@
  object-position:center bottom;filter:drop-shadow(0 3px 3px #060923)
 }
 #showMaterials .face-right{transform:scaleX(-1)}
+
+#galleryGrid .materialEntry{font-size:15px}
+#galleryGrid .materialEntry img{object-fit:cover;aspect-ratio:3/4}
+#galleryGrid .materialEntry .orb{top:auto;bottom:48px}
+#galleryGrid .materialEntry>span:last-child{display:block;color:#ffd875;letter-spacing:2px}
+#galleryArt.materialFace{object-fit:contain}
+#unitGallery img.face-right{transform:scaleX(-1);border-radius:4px 15px}
