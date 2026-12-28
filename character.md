@@ -217,3 +217,27 @@ prepareFaces() จัดภาพหลังโหลดเพียงคร�
 
 recruits กำหนดชื่อและสกิล BB/SBB ใช้จังหวะฮิต การเคลื่อนที่ และเอฟเฟกต์ของฮีโร่เดิมธาตุเดียวกัน art ระบุรูปแบบต่อสู้ portrait ระบุภาพเฉพาะตัว frame ระบุเฟรมยืน ตามด้วยเฟรมโจมตี คูณ HP ตามลำดับด้วย 1.13, 0.91, 1.04 และ ATK ด้วย 0.93, 1.10, 0.98 ปัดเป็นจำนวนเต็ม ปรับเกจเริ่มต้น −8, 0, +8
 ตรวจภาพ 54 ช่อง ไอคอนฮีโร่ไม่ซ้ำ 36 ภาพ ทดสอบ Chrome ทีมจำลอง 9 กลุ่ม กลุ่มละสามตัว สั่งโจมตีปกติ BB และ SBB พร้อมวาดสนามครบ 81 คำสั่ง
+
+## Thorest 7★ · เทพสาวผู้ถือประแจแห่งสายฟ้า
+ใช้พรอมป์หลักและพรอมป์สไปรต์สร้างภาพใหม่ตามแบบจากงานเดิม เนื่องจากภาพต้นฉบับอยู่ใน workspace คลาวด์ แยกท่ายืนและเหวี่ยงประแจหันซ้าย 512×512 เข้าชุด recruits และภาพใบหน้าหันซ้าย 1024×1024 เข้าชุด faces ฝัง WebP ใน index.html
+- เพิ่มรายละเอียดในพรอมป์ว่า adult lightning goddess mechanic, lavender high ponytail, golden eyes, winged gear halo, navy white and gold divine armor, oversized open-ended wrench with cyan lightning, idle stance and lunging attack facing left
+- ธาตุสายฟ้าใช้วงแพ้ชนะของลม แยกโบนัสหัวหน้าตามธาตุ ฟื้นรูปแบบการต่อสู้จากข้อมูลเดิมโดยใช้การเคลื่อนไหวและเอฟเฟกต์ของ Leon ร่วมกับสไปรต์เฉพาะตัว กำหนด SBB เพิ่มเป็น Tempest Forge 13 ฮิต
+- Balance Lv.1 7★ ค่าฐาน 2800/200 คูณ 1.7 ได้ HP 4,760 ATK 340 ก่อนโบนัสหัวหน้า เกจเริ่ม 100 โจมตีปกติ 7 ฮิต BB Thunder Wrench 10 ฮิต
+- ตรวจ Chrome หลังโหลดเซฟได้ภาพใบหน้า 37 ภาพ ท่ายืนและแสดงผลรวม 74 ภาพ สไปรต์ recruits 56 เฟรม ตรวจภาพคัตซีนเต็มตัวและใช้งาน Thunder Wrench ในด่าน 1-1 ผ่าน
+
+## ภาพ Unit Gallery และทีมหน้า Lobby
+ใช้ภาพ Thorest ที่ผู้ใช้แนบเป็นต้นแบบการจัดภาพและใช้กับ Thorest โดยตรง สำหรับตัวอื่นใช้พรอมป์หลักด้านบนร่วมกับภาพยูนิตเดิมเพื่อคงสีผม เครื่องประดับ เกราะ และลักษณะเฉพาะของแต่ละชนิด ปรับเป็นภาพใบหน้าระยะใกล้ตามคำขอ
+> Square, polished anime JRPG portrait, three-quarter view facing left, eye line near 46%, expressive near eye centered, hair cropped at top, normal anime face proportions, crisp dark ink and vivid cel shading, gold ornament details, luminous elemental background. Preserve creature anatomy for monsters. No text or border.
+
+ภาพ WebP ฝังใน galleryFaces แยกจากสไปรต์สนามและภาพ Summon เรียงฮีโร่ 36 ตัวตามลำดับภาพ ตามด้วย Thorest แล้วมอนสเตอร์ 20 ตัว ใช้ภาพสี่เหลี่ยมเต็มใน Gallery และกำหนด portraitFocus แนวนอนกับ mobRaise แนวตั้งสำหรับการ์ดทีมแนวแคบ ภาพฮีโร่ใหม่ 356×356 มอนสเตอร์ 386–390 พิกเซลต่อด้าน และ Thorest 1024×1024
+ตรวจ Chrome โหลดและถอดรหัส 57 ภาพสี่เหลี่ยมไม่ซ้ำกัน สลับสมาชิกทีมจำลองครบ 57 ชนิด ตรงกับดัชนีภาพทุกช่อง ตรวจการ์ดทีมที่ 390×844 และ 540×886
+
+## มาตรฐานล่าสุดสำหรับภาพเต็มตัวทั้ง 57 ยูนิต
+ใช้ภาพคู่ Thorest ของผู้ใช้เป็นแม่แบบหลักสำหรับยูนิตและมอนสเตอร์ใหม่ ภาพอ้างอิงในเครื่องอยู่ที่ art/thorest-pose-reference.png และภาพรวมสำหรับตรวจงานอยู่ที่ art/unit-poses-57.png ทั้งสองไฟล์อยู่ในโฟลเดอร์ที่ Git ยกเว้น เกมใช้ภาพฝังใน index.html เท่านั้น
+ใช้พรอมป์หลักและพรอมป์สไปรต์ด้านบนร่วมกับภาพนี้และภาพประจำตัวของยูนิตเดิม โดยเพิ่มรายละเอียดดังนี้
+> Match the two-pose Thorest reference for proportions and rendering only. Full-body 2.5-head-tall chibi battle unit, crisp dark contour, luminous jewel colors, gold edge highlights, detailed cel shading, no text, no ground or shadow. Preserve identity, element, weapons and armor. For monsters preserve species anatomy. Separate transparent square cells with clear margins. Left cell ready stance, right cell attacking, same facing and grounded feet. Heroes face left, enemy monsters face right.
+
+- ภาพเต็มตัวรุ่นนี้แทนชุดเก่าและการประกอบแขนขาในสนาม ใช้ unitFrames ลำดับเดียวกับ galleryIndex เรียงฮีโร่ 37 ตัวแล้วมอนสเตอร์ 20 ตัว ดัชนี 2i เป็นท่ายืนและ 2i+1 เป็นท่าโจมตี Thorest ใช้ภาพแนบโดยตรง อีก 56 ตัวสร้างใหม่ตามแบบ ภาพใบหน้าคงใช้ galleryFaces
+- ทุกภาพเป็น WebP โปร่งใส 512×512 วางขอบล่างที่ y=486 จำกัดกว้าง 472 สูง 462 สำหรับท่ายืนและ 446 สำหรับท่าโจมตี รักษาสัดส่วน ไม่ยืดให้สัตว์ตัวยาวมีความสูงเท่าคน ภาพต้นทางชุดที่สร้างเป็นกริด ขนาด 512 คือขนาดเฟรมหลังจัดวาง
+- เพิ่มยูนิตในอนาคตให้ใส่คู่ภาพในกลุ่มที่ตรงกับลำดับรายชื่อและใส่ภาพใบหน้าที่ดัชนีเดียวกัน ตรวจแนวพื้นและปลายอาวุธใน Unit Gallery
+- Chrome ตรวจครบ 114 ภาพไม่ซ้ำ ขนาด 512×512 และตรงลำดับทั้ง 57 ตัว เรียกวาดทั้งสองท่าผ่าน drawBody ครบทุกตัว ตรวจภาพรวมและภาพตัวอย่างในหน้า Gallery, Summon และสนาม
