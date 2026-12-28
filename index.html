@@ -155,7 +155,6 @@ header .control{height:41px;width:55px;border-radius:8px}
 #box button:disabled{filter:grayscale(1) brightness(.6)}
 #box .line{font:19px/2 Arial,Tahoma;border-bottom:1px solid #8093bb44}#box h3{margin:12px 0 6px}
 #box .line b{color:#ffe6a0}
-#box .medal{margin:0 auto 12px;font-size:66px}
 #box .danger:before{background:linear-gradient(#ce5532,#78172d)}
 @media (hover:hover){button:not(:disabled):hover{filter:brightness(1.16)}}
 /* Home */
@@ -605,6 +604,28 @@ header .control{height:41px;width:55px;border-radius:8px}
 .currencyRow b{margin-left:auto;color:white}
 .currencyRow small{display:block;font:16px Tahoma;color:#b6c7e0}
 .currencyRow .future{color:#aab8d1;font-size:25px}
+/* Battle summary: rewards as icons, two buttons per row. */
+#box:has(.result){display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:22px}
+#box:has(.result) h2{margin:0}
+#box:has(.result) :is(h2,.result){grid-column:1/-1}
+#box:has(.result) button{margin:0;padding:0 4px;font-size:16px;letter-spacing:0}
+#box:has(.result) button:nth-of-type(1):nth-last-of-type(3){grid-column:1/-1}
+.result{display:grid;gap:10px;line-height:1.3}
+.levelUp{display:flex;justify-content:space-between;padding:7px 12px;border:1px solid #ffda71;border-radius:9px;background:linear-gradient(#5b4413,#2b1d0a);font:bold 16px Arial,Tahoma;color:#fff2cf}
+.levelUp b{color:#ffdb77}
+.newUnit{display:flex;align-items:center;gap:14px;padding:6px 10px;text-align:left;border:1px solid #e8ae56;border-radius:9px;background:linear-gradient(#24406f,#0b142d)}
+.newUnit img{width:64px;height:64px;object-fit:contain}
+.newUnit :is(small,b,i){display:block;font:bold 18px/1.35 Tahoma,Arial;color:#fff2cf}
+.newUnit small{font-size:14px;color:#c3d1ea}
+.newUnit i{color:#ffdb77}
+.gains{display:flex;gap:8px}
+.gains span{flex:1;display:grid;justify-items:center;gap:5px;padding:9px 2px;border:1px solid #8093bb66;border-radius:9px;background:#0a142bb0}
+.gains span>:first-child{width:34px;height:34px;left:auto;display:grid;place-items:center;font:bold 22px/1 Arial}
+.gains b{font:bold 17px Arial;color:#ffe6a0}
+.gains span>.expBadge{width:44px;font:900 14px/1 Arial;border-radius:9px;border:2px solid #ffe796;color:#fff;background:linear-gradient(#fff59e,#f9a437 37%,#ab4207 54%,#ff9634);text-shadow:0 1px 2px #000,0 0 2px #000}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;font:15px/1.5 Arial,Tahoma;color:#c3d1ea}
+.totals span{display:flex;justify-content:space-between}
+.totals b{color:#fff}
 .folioTop #metaBack{width:84px;height:44px;font:bold 18px Tahoma}
 .folioTop #metaBack:before{border-radius:8px}
 .folio{min-height:0;display:grid;grid-template-rows:68px minmax(0,1fr) auto;text-align:left;background:linear-gradient(155deg,#13254a88,#050a20)}
@@ -1260,7 +1281,7 @@ function startBattle(waves,continueAuto,helper){
  lobby.hidden=world.hidden=true;$('#field').hidden=$('#panel').hidden=false;resize();
  $('#field').style.setProperty('--scene','url("'+MAP_ART.scenes[dungeon?dungeon.info.scene:stageIndex]+'")');
  events=[];fx=[];flight=[];history=[];combo=null;banner=null;shaking=0;auto=continueAuto;clock=0;turn=wave=0;items=supplies.map(item=>item.amount);
- selectedItem=-1;stats={gold:0,bonus:0,crystals:0,hearts:0,hits:0,damage:0,sparks:0,best:0,bursts:0};
+ selectedItem=-1;stats={gold:0,hits:0,damage:0,sparks:0,best:0,bursts:0};
  party=members.map((h,i)=>{
   const [x,y]=DATA.formation[h.helper?5:i];
   return {...h,i,max:h.hp,energy:h.bb,x,y,color:elements[h.element][1],hurt:-999}
@@ -1657,8 +1678,8 @@ function dropCrystal(x,y,heart){
  schedule(c.duration,()=>{
   flight.splice(flight.indexOf(c),1);
   if(!dest.hp){update();checkEnd();return}
-  if(heart){stats.hearts++;heal(dest,DATA.hc)}
-  else{stats.crystals++;dest.energy=Math.min(2*DATA.bbCost,dest.energy+DATA.bc)}
+  if(heart)heal(dest,DATA.hc);
+  else dest.energy=Math.min(2*DATA.bbCost,dest.energy+DATA.bc)
   sfx(heart?'heart':'crystal',dest.x,.21);
    dest.glow=clock;dest.pink=heart;
   const cancelItem=selectedItem>=0&&!party.some(h=>itemAccepts(selectedItem,h));
@@ -1691,7 +1712,7 @@ function checkEnd(){
 function openTreasure(){
  if(phase!=='loot'||paused)return;
  const gold=battleWaves[wave].treasure;
- stats.bonus+=gold;stats.gold+=gold;sfx('chest');
+ stats.gold+=gold;sfx('chest');
  floating('+'+gold+' Gold',130,290,'#ffe889',30);
  travelOn()
 }
@@ -1806,13 +1827,18 @@ function finish(win){
  saveProfile();
  phase=win?'win':'loss';update();
  sfx(win?'win':'loss');
- const actions=[['เลือกด่าน',()=>returnToList(firstClear)],['เล่นอีกครั้ง · '+battleEnergy()+' Energy',reset],['กลับหน้าหลัก',goHome]];
- if(win&&!dungeon&&stageId()+1<totalStages)actions.unshift(['ด่านถัดไป · '+questEnergy(stageId()+1)+' Energy ›',nextStage,'startFight nextStage']);
- openBox(win?'VICTORY':'DEFEAT','<svg class="medal"><use href="#blades"/></svg><b>'+stageCode()+' · '+battleTitle()+'</b>'+
-  (levelUp?row('LEVEL UP','Lv. '+oldLevel+' → '+playerLevel()+' · Energy '+maxEnergy()+' / '+maxEnergy()):'')+
+ const next=win&&!dungeon&&stageId()+1<totalStages;
+ const actions=[['เล่นอีกครั้ง · '+battleEnergy()+' Energy',reset,next?'':'startFight'],['เลือกด่าน',()=>returnToList(firstClear)],['กลับหน้าหลัก',goHome]];
+ if(next)actions.unshift(['ด่านถัดไป · '+questEnergy(stageId()+1)+' Energy ›',nextStage,'startFight']);
+ const gains=[['EXP',cleared*rules.expPerKill,'<i class="expBadge">EXP</i>'],['Gold',stats.gold,currencyIcon('gold')],
+  ['Exp Orbs',cleared*rules.orbsPerKill,currencyIcon('expOrbs')],...(win?[['Token',rules.winTokens,currencyIcon('gems')]]:[])];
+ const totals=[['ศัตรู',cleared+' / '+battleWaves.flat().length],['เทิร์น',turn],['ดาเมจ',fmt(stats.damage)],['คอมโบ',stats.best],['Spark',stats.sparks],['BB',stats.bursts]];
+ openBox(win?'VICTORY':'DEFEAT','<div class="result"><b>'+stageCode()+' · '+battleTitle()+'</b>'+
+  (levelUp?'<div class="levelUp"><b>LEVEL UP</b><span>Lv. '+oldLevel+' → '+playerLevel()+'</span><span>Energy '+maxEnergy()+' / '+maxEnergy()+'</span></div>':'')+
   (drops?dropTiles(drops):'')+
-  (reward?row('ยูนิตใหม่',DATA.heroes[reward.hero].name+' · '+starText(reward.stars)):'')+row('กำจัดศัตรู',cleared+' / '+battleWaves.flat().length)+row('จำนวนเทิร์น',turn)+row('ดาเมจรวม',fmt(stats.damage))+row('คอมโบสูงสุด',stats.best+' Hits')+row('Spark',stats.sparks)+row('Brave Burst',stats.bursts)+
-  row('คริสตัล',stats.crystals+' BC · '+stats.hearts+' HC')+row('Gold จากหีบ',fmt(stats.bonus))+row('Exp Orbs',fmt(cleared*rules.orbsPerKill))+row('รวมรางวัล',cleared*rules.expPerKill+' EXP · '+fmt(stats.gold)+' Gold'+(win?' · '+rules.winTokens+' Token':'')),
+  (reward?'<div class="newUnit"><img alt="" src="'+unitArt(DATA.heroes[reward.hero],ART.faces)+'"><div><small>ยูนิตใหม่</small><b>'+DATA.heroes[reward.hero].name+'</b><i>'+starText(reward.stars)+'</i></div></div>':'')+
+  '<div class="gains">'+gains.map(([name,amount,icon])=>'<span role="img" aria-label="'+name+' '+fmt(amount)+'">'+icon+'<b>+'+fmt(amount)+'</b></span>').join('')+'</div>'+
+  '<div class="totals">'+totals.map(([name,value])=>'<span>'+name+' <b>'+value+'</b></span>').join('')+'</div></div>',
   actions)
 }
 function row(a,b){return '<div class="line">'+a+'<b>'+b+'</b></div>'}
@@ -4121,6 +4147,7 @@ function dailyChest(){
    closeBox()
   }],['กลับ',closeBox]]:[['กลับ',closeBox]])
 }
+const currencyIcon=key=>document.getElementById(key)?.previousElementSibling.outerHTML;
 const currencies=[
  ['gold','Gold','ใช้เพิ่มดาวยูนิต'],
  ['gems','Token','ใช้ในการอัญเชิญยูนิต'],
@@ -4138,7 +4165,7 @@ function currencyList(){
   box.querySelector('button:enabled')?.focus({preventScroll:true})
  };
  const entries=currencies.map(([key,name,description])=>{
-  const icon=document.getElementById(key)?.previousElementSibling.outerHTML||'<span class="future">◇</span>';
+  const icon=currencyIcon(key)||'<span class="future">◇</span>';
   return `<div class="currencyRow">${icon}<div>${name}<small>${description||'ยังไม่เปิดใช้งาน'}</small></div><b>${description?fmt(profile[key]):'—'}</b></div>`
  });
  openBox('Currencies',entries.join(''),[['กลับ',back]])
