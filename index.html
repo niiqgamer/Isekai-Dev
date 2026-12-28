@@ -755,6 +755,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 <script>if(new URLSearchParams(location.search).has("admin"))document.documentElement.className="admin"</script>
 <link rel="stylesheet" href="materials.css">
 <link rel="stylesheet" href="dungeons.css">
+<link rel="stylesheet" href="daily.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -877,6 +878,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 </main>
 <script src="materials.js"></script>
 <script src="dungeons.js"></script>
+<script src="daily.js"></script>
 <script src="game-config.js"></script>
 <script>
 "use strict";
@@ -1195,7 +1197,7 @@ function startTurn(){
 
 
 // Economy values the back office can change.
-const rules={maxEnergy:50,energyPerLevel:5,energyMinutes:3,orbsPerKill:100,expPerKill:10,goldPerKill:100,winTokens:1,summonPrice:5,hirePrice:1000,dailyGold:1000,dailyTokens:5,
+const rules={maxEnergy:50,energyPerLevel:5,energyMinutes:3,orbsPerKill:100,expPerKill:10,goldPerKill:100,winTokens:1,summonPrice:5,hirePrice:1000,dailyGold:1000,dailyOrbs:1000,dailyTokens:5,
  dungeonEnergy1:5,dungeonEnergy2:10,dungeonEnergy3:15,dungeonEnergy4:20,dungeonExtra:1};
 const energyInterval=()=>rules.energyMinutes*60000;
 // Going from level n to n+1 takes n*100 EXP, so level n starts at 50*n*(n-1) total EXP.
@@ -1280,7 +1282,7 @@ function startBattle(waves,continueAuto,helper){
  if($('#field').hidden)frameId=requestAnimationFrame(frame);
  lobby.hidden=world.hidden=true;$('#field').hidden=$('#panel').hidden=false;resize();
  $('#field').style.setProperty('--scene','url("'+MAP_ART.scenes[dungeon?dungeon.info.scene:stageIndex]+'")');
- events=[];fx=[];flight=[];history=[];combo=null;banner=null;shaking=0;auto=continueAuto;clock=0;turn=wave=0;items=supplies.map(item=>item.amount);
+ events=[];fx=[];flight=[];history=[];combo=null;banner=null;shaking=0;auto=continueAuto;clock=0;turn=wave=0;items=supplies.map(item=>item.amount&&item.amount+itemStock(item));
  selectedItem=-1;stats={gold:0,hits:0,damage:0,sparks:0,best:0,bursts:0};
  party=members.map((h,i)=>{
   const [x,y]=DATA.formation[h.helper?5:i];
@@ -1937,7 +1939,7 @@ function useItem(i){
 function applyItem(slot){
  const i=selectedItem,h=party[slot];
  if(!playerInput()||i<0||!items[i]||!itemAccepts(i,h))return;
- selectedItem=-1;items[i]--;
+ selectedItem=-1;items[i]--;spendStock(supplies[i],items[i]);
  const {effect,power}=supplies[i],{sound}=itemEffects[effect],whole=effect.endsWith('All');
  itemEffects[effect].use(h,power);
  for(const m of whole?living():[h]){m.glow=clock;m.pink=sound!=='elixir'}
@@ -4133,20 +4135,6 @@ function refreshChest(){
  $('#daily').classList.toggle('readyChest',seconds<=0);
  $('#claim').textContent=seconds>0?new Date(seconds*1000).toISOString().slice(11,19):'CLAIM'
 }
-function dailyChest(){
- refreshChest();
- const available=Date.now()>=profile.claimed;
- openBox('DAILY CHEST','<img class="preview" alt="" src="'+HOME_ART.chest+'">'+
-  row('Gold',fmt(rules.dailyGold))+row('Token',fmt(rules.dailyTokens))+
-  '<p>'+(available?'รับรางวัลประจำวันได้แล้ว':'รับรางวัลแล้ว กลับมาเปิดหีบใหม่ได้ใน '+$('#claim').textContent)+'</p>',
-  available?[['รับรางวัล',()=>{
-   if(Date.now()>=profile.claimed){
-    profile.gold+=rules.dailyGold;profile.gems+=rules.dailyTokens;profile.claimed=Date.now()+86400000;
-    saveProfile();refreshProfile();sfx('chest')
-   }
-   closeBox()
-  }],['กลับ',closeBox]]:[['กลับ',closeBox]])
-}
 const currencyIcon=key=>document.getElementById(key)?.previousElementSibling.outerHTML;
 const currencies=[
  ['gold','Gold','ใช้เพิ่มดาวยูนิต'],
@@ -4194,8 +4182,8 @@ function showList(title,units,art,select){
 
 function bossList(){showList('BOSSES',stages.map(s=>DATA.bosses[s.guardian]),enemyPortraits,i=>bossInfo(stages[i].guardian))}
 function itemList(){
- openBox('ITEMS','<img class="preview" alt="" src="'+HOME_ART.items+'"><p>ไอเทมที่ได้รับเมื่อเริ่มเควสต์ ใช้ร่วมกันทุกเวฟในด่าน</p>'+
-  supplies.filter(item=>item.amount).map(item=>row(item.name+' ×'+item.amount,itemText(item,'detail'))).join(''),[['กลับ',closeBox]])
+ openBox('ITEMS','<img class="preview" alt="" src="'+HOME_ART.items+'"><p>ไอเทมที่ได้รับเมื่อเริ่มเควสต์ ใช้ร่วมกันทุกเวฟในด่าน ของในคลังได้จาก Daily Chest และใช้ต่อเมื่อของฟรีหมด</p>'+
+  supplies.filter(item=>item.amount).map(item=>row(item.name+' ×'+item.amount+(itemStock(item)?' <small>คลัง +'+fmt(itemStock(item))+'</small>':''),itemText(item,'detail'))).join(''),[['กลับ',closeBox]])
 }
 function changeSpeed(){
  speed=speed===1?2:1;$('#speed span').textContent=speed+'x';$('#speed').classList.toggle('active',speed===2)
@@ -4526,7 +4514,7 @@ const configFields={
   new Set(v.map(r=>r[0])).size===v.length&&v.reduce((sum,r)=>sum+r[1],0)===100}},
  tiers:{power:decimal(.1,10),cost:whole(0,9999999)},
  rules:{maxEnergy:whole(1,999),energyPerLevel:whole(0,99),energyMinutes:whole(1,1440),orbsPerKill:whole(0,99999),expPerKill:whole(0,9999),goldPerKill:whole(0,99999),winTokens:whole(0,999),
-  summonPrice:whole(0,9999),hirePrice:whole(0,999999),dailyGold:whole(0,999999),dailyTokens:whole(0,9999),
+  summonPrice:whole(0,9999),hirePrice:whole(0,999999),dailyGold:whole(1,999999),dailyOrbs:whole(1,999999),dailyTokens:whole(1,9999),
   dungeonEnergy1:whole(1,999),dungeonEnergy2:whole(1,999),dungeonEnergy3:whole(1,999),dungeonEnergy4:whole(1,999),dungeonExtra:whole(0,99)}
 };
 const byId=list=>Object.fromEntries(list.map((entry,i)=>[entry.id??String(i),entry]));

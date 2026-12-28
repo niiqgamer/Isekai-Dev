@@ -13,7 +13,7 @@ const labels={
  amount:['จำนวนต่อด่าน','ใส่ 0 เพื่อซ่อนไอเทมจากสนามรบ'],power:['ความแรง (%)'],effect:['ผลของไอเทม'],hue:['สีไอคอน'],
  targets:['จำนวนเป้าหมาย'],rates:['อัตราออก'],pool:['มอนสเตอร์ในพื้นที่'],cost:['Gold ที่ใช้เพิ่มดาว'],
  maxEnergy:['Energy สูงสุดที่ Lv.1'],energyPerLevel:['Energy สูงสุดที่เพิ่มต่อเลเวลผู้เล่น'],energyMinutes:['ฟื้น 1 Energy ทุกกี่นาที'],orbsPerKill:['Exp Orbs ต่อศัตรู'],expPerKill:['EXP ต่อศัตรู'],goldPerKill:['Gold ต่อศัตรู'],
- winTokens:['Token ต่อชัยชนะ'],summonPrice:['Token ต่อการสุ่ม'],hirePrice:['ค่าจ้างผู้ช่วย (Gold)'],dailyGold:['Gold จาก Daily Chest'],dailyTokens:['Token จาก Daily Chest'],
+ winTokens:['Token ต่อชัยชนะ'],summonPrice:['Token ต่อการสุ่ม'],hirePrice:['ค่าจ้างผู้ช่วย (Gold)'],dailyGold:['Gold ต่อหีบ','หีบได้ 0.5, 1 หรือ 2 เท่าของค่านี้'],dailyOrbs:['Exp Orbs ต่อหีบ','หีบได้ 0.5, 1 หรือ 2 เท่าของค่านี้'],dailyTokens:['Token สูงสุดต่อหีบ','หีบ Token สุ่มตั้งแต่ 1 ถึงค่านี้ ทุกครั้งที่ 10 เป็น Token ทุกหีบ'],
  dungeonEnergy1:['Energy ระดับง่าย'],dungeonEnergy2:['Energy ระดับปกติ'],dungeonEnergy3:['Energy ระดับยาก'],dungeonEnergy4:['Energy ระดับโหด'],
  dungeonExtra:['วัตถุดิบระดับรองต่อรอบ','ดาวต่ำกว่ารางวัลหลักหนึ่งขั้น ใส่ 0 เพื่อไม่แจก'],
  art:['รูปภาพ'],image:['รูปไอคอน']
@@ -432,7 +432,7 @@ function tiersPage(){
  }
 }
 function rulesPage(){
- const value=entryOf('rules','game'),groups=[['Energy',['maxEnergy','energyPerLevel','energyMinutes']],['รางวัลจากการต่อสู้',['goldPerKill','expPerKill','orbsPerKill','winTokens']],['Daily Chest',['dailyGold','dailyTokens']],['Daily Dungeons',['dungeonEnergy1','dungeonEnergy2','dungeonEnergy3','dungeonEnergy4','dungeonExtra']],['ราคา',['summonPrice','hirePrice']]];
+ const value=entryOf('rules','game'),groups=[['Energy',['maxEnergy','energyPerLevel','energyMinutes']],['รางวัลจากการต่อสู้',['goldPerKill','expPerKill','orbsPerKill','winTokens']],['Daily Chest',['dailyGold','dailyOrbs','dailyTokens']],['Daily Dungeons',['dungeonEnergy1','dungeonEnergy2','dungeonEnergy3','dungeonEnergy4','dungeonExtra']],['ราคา',['summonPrice','hirePrice']]];
  main.innerHTML=head('เศรษฐกิจ','รางวัลและราคาที่ใช้ทั้งเกม')+groups.map(([title,keys])=>`<section class="sheet"><h2>${title}</h2><div class="fields">${keys.map(key=>fieldHTML('rules',key,value[key])).join('')}</div></section>`).join('')+`<div class="actions">${resetHTML('rules','game')}</div>`;
  autosave(main,'rules','game');resetButton('rules','game',rulesPage)
 }
