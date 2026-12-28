@@ -790,7 +790,6 @@ header .control{height:41px;width:55px;border-radius:8px}
  <div id="adventure">
   <div id="destinations"></div>
   <div id="pages"></div>
-  <button id="showMaterials" aria-haspopup="dialog"><img alt=""><span>ยูนิตวัตถุดิบ</span></button>
  </div>
 </section>
 
@@ -855,14 +854,6 @@ header .control{height:41px;width:55px;border-radius:8px}
 </section>
 <div id="overlay" hidden><section role="dialog" aria-modal="true" aria-labelledby="heading" id="box"></section></div>
 </main>
-<dialog id="materials" aria-labelledby="materialTitle">
- <div class="materialHeading"><h2 id="materialTitle">ยูนิตวัตถุดิบ</h2><button id="closeMaterials" aria-label="ปิด">×</button></div>
- <select id="materialFamily" aria-label="ประเภทวัตถุดิบ"></select>
- <img id="materialArt" alt="">
- <div id="materialName" aria-live="polite"></div>
- <div id="materialForms" role="group" aria-label="เลือกระดับดาว"></div>
- <button id="setLobby">แสดงใน Lobby</button>
-</dialog>
 <script src="materials.js"></script>
 <script src="dungeons.js"></script>
 <script src="game-config.js"></script>
@@ -3257,7 +3248,7 @@ function openCodex(event){
   showPose();
   if(m){
    view.querySelector('h3').innerHTML=(m.element?orb(m.element):'')+m.name;
-   $('#galleryInfo').textContent='วัตถุดิบ · '+m.stars+' ดาว'+(m.element?' · '+elements[m.element][0]:'');
+   $('#galleryInfo').textContent='วัตถุดิบ · '+m.stars+' ดาว'+(m.element?' · '+elements[m.element][0]:'')+' · มี ×'+fmt(materialCount(m));
    $('#gallerySkill').textContent='★'.repeat(m.stars);
   }else{
    view.querySelector('h3').innerHTML=orb(h.element)+h.name;
@@ -4361,7 +4352,6 @@ function navigate(name,action){
  markDock(name)
 }
 function setupLobby(){
- setupMaterials();
  for(const image of game.querySelectorAll('#lobby [data-art],#profile [data-art]'))image.src=HOME_ART[image.dataset.art];
  $('#daily').onclick=dailyChest;$('#rank').onclick=currencyList;
  destinations.forEach(([label,subtitle,art,action],i)=>{
