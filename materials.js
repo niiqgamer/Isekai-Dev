@@ -17,6 +17,12 @@ const materialUnits = materialFamilies.flatMap(({key,name,element}) =>
  }))
 );
 
+// Owned counts live in the player save, keyed by unit ID.
+const materialCount = unit => {
+ const count = profile.materials?.[unit.id];
+ return Number.isSafeInteger(count) && count > 0 ? count : 0;
+};
+
 function setupMaterials() {
  const storageKey = 'moonfall.lobby.unit';
  let saved;
@@ -44,7 +50,7 @@ function setupMaterials() {
   selected = unit;
   $('#materialArt').src = unit.lobbyArt;
   $('#setLobby').textContent = pinned === unit ? 'นำออกจาก Lobby' : 'แสดงใน Lobby';
-  $('#materialName').textContent = unit.name+' · '+unit.stars+' ดาว';
+  $('#materialName').textContent = unit.name+' · '+unit.stars+' ดาว · มี '+fmt(materialCount(unit));
   for (const button of forms.children)
    button.setAttribute('aria-pressed', button.value === unit.id);
  }
@@ -55,7 +61,7 @@ function setupMaterials() {
   for (const unit of units) {
    const button = document.createElement('button');
    button.value = unit.id;
-   button.ariaLabel = unit.name+' '+unit.stars+' ดาว';
+   button.ariaLabel = unit.name+' '+unit.stars+' ดาว มี '+materialCount(unit);
    const image = new Image();
    image.src = unit.portrait;
    image.alt = '';
@@ -63,7 +69,10 @@ function setupMaterials() {
    rank.className = 'materialRank';
    if (unit.element) rank.innerHTML = orb(unit.element);
    rank.append('★'.repeat(unit.stars));
-   button.append(image,rank);
+   const owned = document.createElement('span');
+   owned.className = 'materialOwned';
+   owned.textContent = '×'+fmt(materialCount(unit));
+   button.append(image,rank,owned);
    button.onclick = () => showForm(unit);
    forms.append(button);
   }
@@ -72,7 +81,7 @@ function setupMaterials() {
 
  family.onchange = showFamily;
  launch.onclick = () => {
-  if (!forms.childElementCount) showFamily();
+  showFamily();
   dialog.showModal();
  };
  $('#closeMaterials').onclick = () => dialog.close();
