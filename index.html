@@ -193,6 +193,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 .member.empty:after{display:none}
 /* LOBBY_ART is pre-cropped with the near eye at 56% / 42.8%, so every card lines up. */
 .member .bust{object-fit:cover;object-position:56% center;width:calc(100% - 6px);height:calc(100% - 6px)}
+.member.villager .bust{object-position:41% center}
 .member.mob,.member.long{container-type:inline-size}
 .member.mob strong,.member.long strong{font-size:clamp(13px,14cqw,20px);line-height:1.05;bottom:3px;height:35px;display:grid;place-items:center}
 .member:before{content:'';z-index:1;background:linear-gradient(transparent 54%,#07061c77 74%,#080914 97%);box-shadow:inset 0 0 0 1px #301714,inset 0 0 12px #0e020ac9}
@@ -823,6 +824,7 @@ function resize(){
 }
 resize();addEventListener('resize',resize);
 const elements={
+ thunder:['สายฟ้า','#ffe94e','#c47400','M11 1h10l-8 9h7L5 24l5-10H4z'],
  fire:['ไฟ','#ff5036','#b40c05','M12 1c2 7-5 7-3 13-3-1-3-4-3-5-7 11 4 15 7 14-6-4 2-7 1-11 4 4 4 7 1 11 9-4 6-15-3-22'],
  water:['น้ำ','#469aff','#0645d2','M12 1C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-14M7 14q1 4 6 6-7 0-6-6'],
  earth:['ดิน','#db944f','#703817','M1 20L9 4l4 7 3-5 7 14zM6 17h7L9 10z'],
@@ -855,6 +857,9 @@ const canAct=()=>playerInput()&&selectedItem<0;
 const schedule=(delay,fn)=>{events.push({time:clock+delay,fn});events.sort((a,b)=>a.time-b.time)};
 const scaleBar=(node,p)=>node.style.transform='scaleX('+clamp(p)+')';
 function elementMultiplier(attacker,defender){
+ // Lightning shares wind's matchups, but has its own leader bonus.
+ if(attacker==='thunder')attacker='wind';
+ if(defender==='thunder')defender='wind';
  const [oneWay,bothWays]=DATA.cycles;
  const follows=(cycle,a,b)=>cycle.includes(a)&&cycle[(cycle.indexOf(a)+1)%cycle.length]===b;
  if(follows(oneWay,attacker,defender)||follows(bothWays,attacker,defender)||follows(bothWays,defender,attacker))return DATA.advantage;
@@ -1745,7 +1750,7 @@ function matrixGuide(back=closeBox){
  const lines=DATA.cycles.map((cycle,i)=>'<h3>'+(i?'โจมตีแรงขึ้นทั้งสองทาง':'ชนะตามลูกศร · สวนทาง ×0.75')+'</h3>'+
   cycle.map((a,j)=>'<div class="line">'+symbol(a)+'<b>'+(i?'↔':'→')+'</b>'+symbol(cycle[(j+1)%cycle.length])+'</div>').join('')).join('');
  openBox('ELEMENTS','<p>โจมตีตามลูกศร ×1.5</p>'+lines+
-  '<p>ธาตุเดียวกันและคู่ที่ไม่มีลูกศรเชื่อมกัน ×1 รวมถึงการโจมตีข้ามกลุ่ม</p>'+
+  '<p>สายฟ้าชนะน้ำและแพ้ดินเช่นเดียวกับลม · ธาตุเดียวกันและคู่ที่ไม่มีลูกศรเชื่อมกัน ×1 รวมถึงการโจมตีข้ามกลุ่ม</p>'+
   '<p>ตัวคูณบนการ์ดอิงเป้าหมายที่เลือก ชนะทางพร้อม Spark ×2.25</p>',
   phase==='home'?[['กลับ',back]]:[['กลับ',back],['สู้ต่อ',closeBox]])
 }
@@ -2134,6 +2139,7 @@ function setAttackTarget(h,enemy){
  }
 }
 function enemyCue(enemy){
+ if(enemy.villager)return 'steel';
  if(enemy.elite)return ['dragon','wolf','knight','splash','wolf','tide'][enemy.art];
  return ['splash','step','lance','blade','tide','wolf','bow','lance','splash','guard',
   'tide','void','boom','thunder','cast','wolf','guard','tide','void','knight'][enemy.art]
@@ -2423,7 +2429,7 @@ function leg(h,p,j){
 }
 function drawBody(h,p){
  if(h.mob!=null){
-  ctx.save();ctx.scale(-1,1);ctx.drawImage(images.mobs[h.mob],-50,-98-p.breath*2,100,100);ctx.restore();return
+  ctx.save();if(!monsters[h.mob].villager)ctx.scale(-1,1);ctx.drawImage(images.mobs[h.mob],-50,-98-p.breath*2,100,100);ctx.restore();return
  }
  if(h.frame!=null){
   const hit=p.attack>.48,w=hit?135:111;
@@ -2847,6 +2853,7 @@ function drawMonster(foe){
  ctx.rotate(Math.sin(t)*.024+dash*.13-load*.11);
  if(m)glow(27,-44,19*load+22*dash,color);
  const pic=images.mobs[id];
+ if(monsters[id].villager)ctx.scale(-1,1);
  ctx.drawImage(pic,-50,-100,100,100);
  if(id===19)darkBlade(ctx,2.29-load*1.95+dash*.31);
  if(flash||death){
@@ -3049,7 +3056,11 @@ const maxStars=h=>h.maxStars??7;
 const levelLimit=h=>tiers[h.stars].level;
 const tierName=n=>tiers[n].code+' · '+tiers[n].name;
 const portraitId=h=>h.portrait??h.art;
-const unitArt=(h,source=ART.stances)=>h.mob==null?source[portraitId(h)]:sprite(monsters[h.mob]);
+function unitArt(h,source=ART.stances){
+ if(h.mob==null)return source[portraitId(h)];
+ if(source===ART.faces&&monsters[h.mob].villager)return LOBBY_ART.mobs[h.mob];
+ return sprite(monsters[h.mob])
+}
 const secondSkill=h=>h.second??(h.mob==null?styles[h.art].ultimate:h.skill+' Rush');
 function starLine(h){
  const n=h.stars;
@@ -3120,7 +3131,10 @@ function updateLineup(){
    squad.append(empty);continue
   }
   const card=document.createElement('button');card.className='member';
-  if(h.mob!=null)card.classList.add('mob');
+  if(h.mob!=null){
+   card.classList.add('mob');
+   if(monsters[h.mob].villager&&!lobbyDefaults[h.hero])card.classList.add('villager')
+  }
   else if(h.name.length>9)card.classList.add('long');
   card.innerHTML=bust(h)+
    (i===profile.leader?'<span class="leader">LEADER</span>':'')+orb(h.element)+'<strong>'+h.name+'</strong>';
@@ -3602,14 +3616,20 @@ function unitShelf(mode,first=null,scroll=0,filters={},firstBack=null){
 }
 // Preview names only. Combat currently supports two charge levels.
 const ultimatePreview={kael:'Solar Cataclysm',mira:'Abyssal Throne',sylvan:'Elderwood Wrath',leon:'Tempest Sovereign',nyx:'Eternal Eclipse',aria:'Heaven’s Verdict',lune:'Thousand Lanterns',veyra:'Nightshade Bloom',bram:'Worldsplitter'};
+// Preserve the original 9 heroes, 20 monsters and 27 recruits (001–056).
+function unitNumber(h){
+ if(h.mob!=null)return DATA.party.length+h.mob+1+(h.mob>=20?recruits.length:0);
+ if(h.frame==null)return h.art+1;
+ return portraitId(h)+21+(h.frame>=recruits.length*2?monsters.length-20:0)
+}
 function viewUnit(h){
  const [element,glow,shade]=elements[h.element];
  const talent=(title,name,detail,color)=>`<div class="talent"><div class="skillLine"><b style="--tag:${color}">${title}</b>${name}</div><p>${detail}</p></div>`;
  const burst=(frames,rank)=>`โจมตี ${frames.length} ครั้ง · ใช้เกจ BB ${rank*DATA.bbCost}%`;
  return `<article class="folio" style="--glow:${glow};--shade:${shade}">
- <div class="folioTop"><button id="metaBack" class="control">‹ กลับ</button>${orb(h.element)}<div><small>UNIT No. ${String(h.frame!=null?portraitId(h)+21:h.mob==null?h.art+1:DATA.party.length+h.mob+1).padStart(3,'0')}</small><strong class="${h.mob!=null?'mobName':''}">${h.name}</strong></div>
+ <div class="folioTop"><button id="metaBack" class="control">‹ กลับ</button>${orb(h.element)}<div><small>UNIT No. ${String(unitNumber(h)).padStart(3,'0')}${h.title?' · ติดเชื้อ':''}</small><strong class="${h.mob!=null?'mobName':''}">${h.name}</strong></div>
  <aside>${starLine(h)}<small>${h.uid===null?'ยังไม่มี · ':''}${tierName(h.stars)}</small></aside></div>
- <div class="showcase"><img class="echo" alt="" src="${unitArt(h,ART.spirits)}"><img class="heroArt" alt="${h.name}" src="${unitArt(h)}">
+ <div class="showcase"><img class="echo" alt="" src="${unitArt(h,ART.spirits)}"><img class="heroArt" alt="${h.title||h.name}" src="${unitArt(h)}">
  <div class="readings"><button class="traits" id="genes" aria-label="Type ${h.type} · Genetic & Stats" aria-haspopup="dialog">TYPE <b>${h.type}</b></button>
  <div>Lv. <b>${h.level} / ${levelLimit(h)}</b></div>
  <div class="fee"><meter min="0" max="${levelLimit(h)}" value="${h.level}" aria-label="ระดับ"></meter>${h.level>=levelLimit(h)?'เลเวลสูงสุด':'Next Lv.<b>'+fmt(h.level*100)+' Exp Orbs</b>'}</div>
@@ -3676,7 +3696,7 @@ function builder(){
   if(!h)return `<button class="vacant" style="grid-area:${teamAreas[i]}" data-pos="${i}" ${i===team.length?'':'disabled'}><span class="slotNo">${i+1}</span>${i===team.length?'<strong>＋</strong>เพิ่มสมาชิก':'ช่องว่าง'}</button>`;
   return `<button class="place ${leadSlot===i?'crown':''}" data-pos="${i}" style="grid-area:${teamAreas[i]};--tone:${elements[h.element][1]}">
    ${leadSlot===i?'<svg class="captainMark" viewBox="0 0 30 20" role="img" aria-label="Leader"><path d="M5 16 1 4 10 10 15 1 20 10 29 4 25 16Z M6 19H24" fill="#ffbc36" stroke="#fff0a6" stroke-width="1.5"/><path d="M15 7l3 4-3 4-3-4Z" fill="#bd3218"/></svg>':''}
-   <span class="slotNo">${i+1}</span><img draggable="false" ${h.mob!=null?'data-face-left':''} src="${unitArt(h)}" alt="">
+   <span class="slotNo">${i+1}</span><img draggable="false" ${h.mob!=null&&!monsters[h.mob].villager?'data-face-left':''} src="${unitArt(h)}" alt="">
    <section><div class="unitName"><b>${h.name}</b>Lv.${h.level}<em>${h.stars}★</em></div>
    <div class="values">${['hp','atk','def','rec'].map(k=>{
     const up=k==='atk'&&h.boost;
@@ -4085,6 +4105,27 @@ monsters.forEach(({art:mob,name,skill,element})=>{
  const startStars=1+mob%2;
  DATA.heroes['mob'+mob]={...DATA.heroes.bram,mob,name,skill,element,startStars,maxStars:startStars+2,hp:3000,atk:300}
 });
+// Area index, asset key, name, title, skill, HP, ATK and normal hit times.
+const villagers=[
+ [3,'fire','Bren','ช่างตีเหล็กรอยแยกลาวา','Molten Anvil',2980,440,[315,510,745]],
+ [2,'water','Neri','ชาวประมงเกล็ดเพรียง','Reef Spear',2590,328,[235,370,505,725]],
+ [1,'earth','Tarn','ชาวนารากศิลา','Root Break',3450,376,[320,540,760]],
+ [3,'thunder','Tick','ช่างนาฬิกาชีพจรอัสนี','Volt Tick',2380,285,[215,305,395,485,715]],
+ [5,'dark','Mord','สัปเหร่อเงากลืนกิน','Grave Rift',2740,355,[250,455,555,745]],
+ [5,'light','Alba','แม่ชีผลึกสุริยัน','Sun Chime',2810,310,[265,405,545,685]],
+ [0,'wind','Gale','คนโม่แป้งปีกวายุ','Gale Sickle',2450,274,[205,315,425,535,645]],
+ [4,'spirit','Sayo','ผู้ดูแลศาลเจ้าไฟวิญญาณ','Soul Lantern',2610,339,[245,345,545,745]],
+ [1,'poison','Rue','หมอยาเห็ดมรณะ','Spore Mist',2310,290,[230,385,470,625,710]],
+ [0,'neutral','Holt','คนตัดไม้เส้นเลือดดำ','Hollow Axe',3260,412,[295,535,770]]
+];
+for(const [area,key,name,title,skill,hp,atk,frames] of villagers){
+ const unit='infected_'+key,element=key==='light'?'holy':key,mob=monsters.length;
+ const burst=n=>frames.concat(Array.from({length:n},(_,i)=>frames.at(-1)+92*(i+1)));
+ DATA.heroes[unit]={...DATA.heroes.bram,mob,name,title,skill,element,hp,atk,bb:50,
+  startStars:3,maxStars:5,hits:frames.length,frames,bbFrames:burst(3),sbbFrames:burst(6)};
+ monsters.push({unit,art:mob,name,element,skill,villager:true});
+ stages[area].pool.push(mob)
+}
 // Heroes that Summon, boss rewards and Fuse may give.
 function heroPool(except=[]){
  const rest=heroIds.filter(id=>!except.includes(id)),open=rest.filter(id=>DATA.heroes[id].summon!==false);
@@ -4121,6 +4162,7 @@ const configDefaults=Object.fromEntries(Object.entries({
  [id,Object.fromEntries(Object.keys(configFields[section]).filter(key=>entry[key]!=null).map(key=>[key,structuredClone(entry[key])]))]))]));
 delete configDefaults.tiers[0];
 const styleHeroes=Object.fromEntries(DATA.party.map(id=>[DATA.heroes[id].element,id]));
+styleHeroes.thunder="leon";
 const addedArt=[],lobbyArt=[],lobbyDefaults={};
 const publishedConfig=window.GAME_CONFIG&&typeof window.GAME_CONFIG==='object'?window.GAME_CONFIG:{};
 function readDraft(){
@@ -4423,6 +4465,10 @@ const poses=extraArt.frames.filter((_,i)=>i%2===0),attacks=extraArt.frames.filte
 ART.stances.splice(DATA.party.length,0,...poses);
 ART.stances.push(...attacks);
 ART.spirits.push(...attacks);
+for(const [,key] of villagers){
+ MOB_ART.push('villagers/'+key+'.webp');
+ LOBBY_ART.mobs.push('villagers/'+key+'-face.webp')
+}
 addConfigArt();
 start();
 </script>
