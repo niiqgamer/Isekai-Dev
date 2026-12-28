@@ -32,6 +32,10 @@
 .materialRank:before{content:"";position:absolute;inset:7px 0 auto;height:1px;background:#edc17b}
 .materialRank .orb{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:22px;height:22px}
 .materialRank .orb svg{width:14px;height:14px}
+.materialOwned{
+ position:absolute;top:5px;right:5px;padding:1px 7px;border-radius:9px;
+ background:#060b1fd9;color:#fff2ce;font:bold 14px/20px Arial
+}
 #materialForms [aria-pressed=true]{background:#9cfff3;box-shadow:0 0 12px #5afceab0;color:#adfff5}
 @media(max-height:500px) and (orientation:landscape){
  #materials[open]{display:grid;grid-template-columns:38% 1fr;column-gap:12px;width:min(94vw,620px)}
