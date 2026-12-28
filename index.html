@@ -580,19 +580,11 @@ header .control{height:41px;width:55px;border-radius:8px}
 .unitScroll h2{font:bold 27px var(--serif);margin:10px}
 .unitPanel{padding:10px;margin:0 0 10px;line-height:1.45}
 .unitScroll .control{display:flex;justify-content:center;align-items:center;width:calc(100% - 6px);min-height:52px;padding:0 18px;margin:8px 3px}
-.unitScroll:has(.unitFilters){padding-top:0}
-.unitFilters{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:13px 0;background:linear-gradient(#091531 82%,transparent)}
-.unitFilters button{height:57px;border:1px solid #d2ac67;border-radius:8px;background:linear-gradient(#304e7c,#0b1a38);box-shadow:inset 0 0 0 2px #071128,0 2px 4px #0008;color:#ffdf9a;font:bold 17px Arial}
-.unitFilters small{display:block;margin-top:3px;font:15px/19px Tahoma;color:#eef8ff}
-.unitFilters:not(.unitSort) small:after{content:' ▾';color:#ffdc87}
-.unitSort button{font-size:clamp(13px,3.7vw,17px)}
-.unitSort small{font:14px/18px Arial;margin:0 0 2px}
-.unitFilters button[aria-pressed=true]{background:linear-gradient(#934415,#59200a)}
-.filterSummary{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:16px}
-.filterSummary button{color:#ffdf9a;padding:7px 9px;text-decoration:underline}
-.filterOptions{display:grid;grid-template-columns:1fr 1fr;gap:5px 9px}
-.filterOptions button{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #7087ad;border-radius:8px;background:#0c1c3b}
-.filterOptions button[aria-pressed=true]{border-color:#ffe18f;color:#ffe18f;background:#4c3018}
+.unitScroll:has(.unitSort){padding-top:0}
+.unitSort{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:13px 0;background:linear-gradient(#091531 82%,transparent)}
+.unitSort button{height:57px;border:1px solid #d2ac67;border-radius:8px;background:linear-gradient(#304e7c,#0b1a38);box-shadow:inset 0 0 0 2px #071128,0 2px 4px #0008;color:#ffdf9a;font:bold clamp(13px,3.7vw,17px) Arial}
+.unitSort small{display:block;color:#eef8ff;font:14px/18px Arial;margin:0 0 2px}
+.unitSort button[aria-pressed=true]{background:linear-gradient(#934415,#59200a)}
 .unitGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
 .mini{aspect-ratio:1;overflow:hidden;border-radius:9px;font:bold 14px Arial}
 .mini img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
@@ -630,7 +622,6 @@ header .control{height:41px;width:55px;border-radius:8px}
 .grade em{font-style:normal;color:#d7dff2}
 .grade6{color:#ff5559;text-shadow:0 1px 1px #530210,0 0 6px #ff282877}
 .grade7{color:#d281ff;text-shadow:0 1px 1px #260844,0 0 6px #9c30ff88}
-.filterOptions .grade small{display:block;font:14px Arial;color:white}
 .mini .grade{font:14px/16px Arial;letter-spacing:-1px}
 .mini.missing img{height:63%;object-fit:contain;object-position:55% center}
 .mini.mob b{font-size:11px;line-height:16px;letter-spacing:-.35px}
@@ -3861,33 +3852,12 @@ function identity(h){return h.name+' · '+starText(h.stars)+' · Lv.'+h.level+' 
 function statGrid(h,next){
  return '<div class="unitStats">'+['hp','atk','def','rec'].map(k=>`<div>${k.toUpperCase()} <b>${fmt(h[k])}${next?' → '+fmt(next[k]):''}</b></div>`).join('')+'</div>'
 }
-// Normalize the wider portraits once at native resolution for every face icon and BB cut-in.
-// Each selection is an option index. A missing key means all values.
-const shelfFilters=[
- {name:'Element',keys:Object.keys(elements),labels:Object.values(elements).map(e=>e[0]),value:h=>Object.keys(elements).indexOf(h.element)},
- {name:'Star',labels:tiers.slice(1).map((t,i)=>(i+1)+'★ '+t.code),value:h=>h.stars-1},
- {name:'Level',labels:['1–10','11–20','21–30','31–40','41–50','51–75','76–100','101–125'],value:h=>[10,20,30,40,50,75,100,125].findIndex(limit=>h.level<=limit)},
- {name:'Type',labels:Object.keys(types),value:h=>Object.keys(types).indexOf(h.type)}
-];
-function filterBar(filters,count){
- const buttons=shelfFilters.map(({name,labels})=>`<button aria-haspopup="dialog" aria-pressed="${filters[name]!=null}">${name}<small>${labels[filters[name]]??'ทั้งหมด'}</small></button>`).join('');
- return `<div class="unitFilters">${buttons}</div>`+(Object.keys(filters).length?`<div class="filterSummary">พบ ${count} ยูนิต<button id="clearFilters">ล้างตัวกรอง</button></div>`:'')
-}
-function chooseFilter({name,labels,keys,hint},filters,apply){
- const options=labels.map((label,i)=>`<button aria-pressed="${filters[name]===i}">${keys?orb(keys[i]):''}${name==='Star'?'<div class="grade grade'+(i+1)+'">'+label+'<small>'+tiers[i+1].name+' · Lv.'+tiers[i+1].level+'</small></div>':label}</button>`).join('');
- function select(index){
-  const next={...filters};
-  if(index==null)delete next[name];else next[name]=index;
-  closeBox();apply(next)
- }
- openBox(name,(hint?'<p>'+hint+'</p>':'')+'<div class="filterOptions">'+options+'</div>',[['ทั้งหมด',()=>select()],['กลับ',closeBox]]);
- box.querySelectorAll('.filterOptions button').forEach((b,i)=>b.onclick=()=>select(i))
-}
+const elementOrder=Object.keys(elements),typeOrder=Object.keys(types);
 const unitSorts=[
- {name:'Element',value:shelfFilters[0].value,initial:1},
+ {name:'Element',value:h=>elementOrder.indexOf(h.element),initial:1},
  {name:'Stars',value:h=>h.stars,initial:-1},
  {name:'Level',value:h=>h.level,initial:-1},
- {name:'Type',value:shelfFilters[3].value,initial:1}
+ {name:'Type',value:h=>typeOrder.indexOf(h.type),initial:1}
 ];
 function sortBar({field,direction}){
  const buttons=unitSorts.map(({name})=>{
@@ -3895,42 +3865,32 @@ function sortBar({field,direction}){
   const arrow=active?(direction===1?'↑':'↓'):'';
   return `<button aria-pressed="${active}"><small>Sort by ${arrow}</small>${name}</button>`
  });
- return '<div class="unitFilters unitSort">'+buttons.join('')+'</div>'
+ return '<div class="unitSort">'+buttons.join('')+'</div>'
 }
 function unitShelf(mode,first=null,scroll=0,options={},firstBack=null){
  const adding=mode===1&&focusSlot===draft.length;
- let list=profile.collection.flatMap((u,id)=>{
+ const list=profile.collection.flatMap((u,id)=>{
   if(u.spent||(adding&&draft.includes(id))||(mode===4&&profile.presets.some(p=>p?.team.includes(id)))||(mode===4&&first===id))return [];
   return [unitStats(id)]
  });
- let controls;
- if(!mode){
-  const sort=unitSorts.find(s=>s.name===options.field);
-  if(sort)list.sort((a,b)=>options.direction*(sort.value(a)-sort.value(b)));
-  for(const hero of legendaryIds)if(!list.some(h=>h.hero===hero))
-   list.push(unitStats(null,null,{hero,level:1,type:'Balance',stars:DATA.heroes[hero].startStars??3}));
-  controls=sortBar(options)
- }else{
-  list=list.filter(h=>shelfFilters.every(f=>options[f.name]==null||f.value(h)===options[f.name]));
-  controls=filterBar(options,list.length)
- }
+ const sort=unitSorts.find(s=>s.name===options.field);
+ if(sort)list.sort((a,b)=>options.direction*(sort.value(a)-sort.value(b)));
+ if(!mode)for(const hero of legendaryIds)if(!list.some(h=>h.hero===hero))
+  list.push(unitStats(null,null,{hero,level:1,type:'Balance',stars:DATA.heroes[hero].startStars??3}));
  const note=['',adding?'เลือกสมาชิกใหม่เข้าทีม':'เลือกแทนช่อง '+(focusSlot+1)+' · เลือกสมาชิกในทีมเพื่อสลับช่อง','เลือกยูนิตเพื่อเพิ่มเลเวล · เลเวลสูงสุดขึ้นกับดาว','เลือกยูนิตเพื่อเพิ่มดาว · ☆ คือดาวที่ยังเพิ่มได้',
   first===null?'เลือกใบแรกจากยูนิตที่ไม่ได้อยู่ในทีม 1–5':'ใบแรก '+identity(unitStats(first))+'<br>เลือกใบที่สอง'][mode];
- unitPage(unitMenus[mode],controls+(mode?`<div class="unitPanel">${note}${mode===1&&!adding?`<button class="control" id="captain" ${leadSlot===focusSlot?'disabled':''}>ตั้งช่อง ${focusSlot+1} เป็น Leader</button>`:''}</div>`:'')+`<div class="unitGrid">${list.map(h=>{
+ unitPage(unitMenus[mode],sortBar(options)+(mode?`<div class="unitPanel">${note}${mode===1&&!adding?`<button class="control" id="captain" ${leadSlot===focusSlot?'disabled':''}>ตั้งช่อง ${focusSlot+1} เป็น Leader</button>`:''}</div>`:'')+`<div class="unitGrid">${list.map(h=>{
   const missing=h.uid===null,slot=draft.indexOf(h.uid);
   return `<button class="mini ${missing?'missing':h.mob!=null?'mob':''}" aria-label="${identity(h)}"><img src="${missing?unitArt(h):unitArt(h,ART.faces)}" alt=""><small>${missing?'?':'Lv.'+h.level+(slot>=0?' · #'+(slot+1):'')}</small><span><b>${h.name}</b>${missing?'—':starLine(h)}</span></button>`
- }).join('')}</div>${list.length?'':(!adding&&mode!==4)||Object.keys(options).length?'<p>ไม่พบยูนิตที่ตรงกับตัวกรอง</p>':'<p>ยูนิตนอกทีมไม่พอ ลองอัญเชิญเพิ่ม</p>'}
+ }).join('')}</div>${list.length?'':'<p>ยูนิตนอกทีมไม่พอ ลองอัญเชิญเพิ่ม</p>'}
  `,
  mode===1?builder:firstBack||unitsHome,mode===1||first!==null?'กลับ':'Units');
  $('.unitScroll').scrollTop=scroll;
- const apply=next=>unitShelf(mode,first,0,next,firstBack);
- meta.querySelectorAll('.unitFilters button').forEach((b,i)=>b.onclick=()=>{
-  if(mode)return chooseFilter(shelfFilters[i],options,apply);
+ meta.querySelectorAll('.unitSort button').forEach((b,i)=>b.onclick=()=>{
   const {name,initial}=unitSorts[i];
-  apply({field:name,direction:options.field===name?-options.direction:initial});
+  unitShelf(mode,first,0,{field:name,direction:options.field===name?-options.direction:initial},firstBack);
   meta.querySelector('.unitSort [aria-pressed=true]').focus({preventScroll:true})
  });
- if($('#clearFilters'))$('#clearFilters').onclick=()=>apply({})
  if(mode===1&&!adding)$('#captain').onclick=()=>{leadSlot=focusSlot;builder()};
  meta.querySelectorAll('.mini').forEach((b,i)=>b.onclick=()=>{
   const h=list[i],id=h.uid,top=$('.unitScroll').scrollTop;
@@ -3940,7 +3900,7 @@ function unitShelf(mode,first=null,scroll=0,options={},firstBack=null){
    draft[focusSlot]=id;return builder()
   }
   const back=()=>unitShelf(mode,first,top,options,firstBack);
-  if(mode===4&&first===null)return unitShelf(4,id,0,{},back);
+  if(mode===4&&first===null)return unitShelf(4,id,0,options,back);
   inspectUnit(mode,h,first,back)
  })
 }
