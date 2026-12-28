@@ -1177,12 +1177,18 @@ function startTurn(){
 const rules={maxEnergy:50,energyPerLevel:5,energyMinutes:3,orbsPerKill:100,expPerKill:10,goldPerKill:100,winTokens:1,summonPrice:5,hirePrice:1000,dailyGold:1000,dailyTokens:5,
  dungeonEnergy1:5,dungeonEnergy2:10,dungeonEnergy3:15,dungeonEnergy4:20,dungeonExtra:1};
 const energyInterval=()=>rules.energyMinutes*60000;
-const playerLevel=()=>1+Math.floor(profile.xp/100);
+// Going from level n to n+1 takes n*100 EXP, so level n starts at 50*n*(n-1) total EXP.
+const levelStart=n=>50*n*(n-1);
+const playerLevel=()=>Math.floor((1+Math.sqrt(1+profile.xp*2/25))/2);
 // rules.maxEnergy is the cap at player level 1.
 const maxEnergy=()=>rules.maxEnergy+(playerLevel()-1)*rules.energyPerLevel;
-// An uncleared stage costs 1. Farming a cleared one costs (stage+8)/3 rounded up, counting stages 1-75
-// across all areas. A lower cap from the back office must not lock a stage for good.
-const questEnergy=(id=stageId())=>id<profile.completed?Math.min(maxEnergy(),Math.ceil((id+1+8)/3)):1;
+// An uncleared stage costs 1. Farming a cleared one costs (stage+8)/3 rounded up, where stage is the number
+// within its area: 7 for 5-7. A lower cap from the back office must not lock a stage for good.
+function questEnergy(id=stageId()){
+ if(id>=profile.completed)return 1;
+ const stage=id-stages.findLast(area=>area.start<=id).start+1;
+ return Math.min(maxEnergy(),Math.ceil((stage+8)/3))
+}
 const battleEnergy=()=>dungeon?dungeonCost(dungeon.rank):questEnergy();
 function friendUnit(entry){
  if(!entry||typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>60)return;
@@ -4088,9 +4094,10 @@ function refreshEnergy(){
 }
 function refreshProfile(){
  refreshEnergy();
- $('#level').textContent=playerLevel();
- $('#xp').textContent=profile.xp%100+' / 100';
- scaleBar($('#xpFill'),profile.xp%100/100);
+ const now=playerLevel(),gained=profile.xp-levelStart(now),needed=now*100;
+ $('#level').textContent=now;
+ $('#xp').textContent=gained+' / '+needed;
+ scaleBar($('#xpFill'),gained/needed);
  $('#tier').textContent=profile.wins>=10?'Master':profile.wins>=3?'Knight':'Rookie';
  for(const key of ['expOrbs','gold','gems'])$('#'+key).textContent=fmt(profile[key]);
  refreshChest()
