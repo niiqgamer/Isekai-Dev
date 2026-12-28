@@ -285,7 +285,7 @@ LOBBY_ART เริ่มจาก galleryFaces ชุดเดียวกั�
 
 ## ยูนิตวัตถุดิบ
 Gold Boy (gold), Miss.Awaken (exp), Miss.Stars (stars), EXP Man (awaken) และ Crystal ธาตุ fire, water, earth, thunder, dark, light มีชุดละ 1–4 ดาว รวม 40 ร่าง ใช้สัญลักษณ์ holy ของเกมสำหรับ Light Crystal
-ไฟล์ WebP ตั้งชื่อตามรหัสและดาว เช่น gold-1.webp ภาพตัวเล็กอยู่ใน materials/ ภาพเต็มตัวอยู่ใน materials/lobby/ และภาพใบหน้าแนวตั้งอยู่ใน materials/portraits/ การ์ด EXP Man 3–4 ดาวกลับภาพเฉพาะตอนแสดงผลให้หันซ้าย
+ไฟล์ WebP ตั้งชื่อตามรหัสและดาว เช่น gold-1.webp ภาพตัวเล็กอยู่ใน materials/ ภาพเต็มตัวอยู่ใน materials/lobby/ และภาพใบหน้าแนวตั้งอยู่ใน materials/portraits/ การ์ด EXP Man 3–4 ดาวกลับภาพเฉพาะตอนแสดงผลให้หันซ้าย เมื่อเป็นศัตรูใน Daily Dungeons ใช้ภาพจาก materials/ และกลับภาพในสนามให้หันขวาเข้าหาทีม ยกเว้น EXP Man 3–4 ดาวที่หันขวาอยู่แล้ว
 ตรวจใน Chromium ที่ 390×844 เปิดรูปการ์ดและภาพเต็มตัวครบ 40 ร่าง
 
 Codex ใช้ภาพเดิมจาก materials/portraits/ และ materials/lobby/ สำหรับแท็บใบหน้าและเต็มตัว ตรวจเส้นทางรูปและการโหลดจริงใน Chromium ครบ 80 ภาพจาก 40 ร่าง รวมถึงทิศทางใบหน้าของ EXP Man 4 ดาว

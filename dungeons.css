@@ -1,0 +1,28 @@
+.dungeonList{display:grid;gap:9px}
+#game #box .dungeonRow{
+ display:flex;align-items:center;gap:8px;height:auto;min-height:72px;margin:0;padding:6px 12px;text-align:left;
+ border:2px solid transparent;border-radius:10px;touch-action:pan-y;color:#fff7da;
+ background:linear-gradient(100deg,#0b1730e8 30%,#0b173066),var(--region,none) center/cover padding-box,var(--gold) border-box
+}
+#game #box .dungeonRow[class*=rank]{background:linear-gradient(105deg,var(--rank),#0a142b 70%) padding-box,var(--gold) border-box}
+.rank1{--rank:#1d6650}.rank2{--rank:#1f5387}.rank3{--rank:#5a3190}.rank4{--rank:#8c2923}
+.dungeonRow>img{width:76px;height:64px;object-fit:contain;filter:drop-shadow(0 2px 3px #000)}
+.dungeonRow span{flex:1;min-width:0;text-shadow:0 2px 3px #000}
+.dungeonRow b{display:block;font:bold 21px var(--serif);color:#ffe7a3}
+.dungeonRow small{font:16px Tahoma,Arial;color:#e1e8f8}
+.dungeonRow i{width:62px;font:bold 14px Arial;color:#ffdb77;text-align:center}
+.dungeonRow i img{display:block;width:100%;height:44px;object-fit:contain}
+.dungeonRow em{font:bold 28px Arial;color:#ffe088}
+.dungeonElements{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.dungeonElements:empty{display:none}
+#game #box .dungeonElements button{
+ display:flex;align-items:center;justify-content:center;gap:7px;height:44px;margin:0;touch-action:pan-y;
+ border:2px solid #60759e;border-radius:9px;background:#0d1b39;color:#fff2cf;font-size:16px
+}
+#game #box .dungeonElements [aria-pressed=true]{border-color:#ffda71;box-shadow:0 0 8px #ffb120;background:#2a3f6d}
+.dropTiles{display:flex;justify-content:center;gap:10px}
+.dropTiles span{flex:0 1 176px;padding:6px;border:1px solid #e8ae56;border-radius:9px;background:linear-gradient(#24406f,#0b142d)}
+.dropTiles img{display:block;width:100%;height:78px;object-fit:contain}
+.dropTiles :is(b,i,small){display:block;font:bold 16px/1.4 Tahoma,Arial;color:#fff2cf}
+.dropTiles i{color:#ffdb77}
+.dropTiles small{font-weight:normal;color:#c3d1ea}

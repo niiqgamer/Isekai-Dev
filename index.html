@@ -235,7 +235,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 .destination{position:absolute;left:50%;top:0;translate:-50%;width:320px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;transition:none;will-change:transform,opacity;cursor:grab}
 .destination:before{content:'';position:absolute;inset:18px -35px;background:radial-gradient(ellipse,#ffcc56 15%,#ff872a77 44%,transparent 70%);z-index:-1}
 .destination img{height:calc(272px + var(--extra)*.32);width:calc(280px + var(--extra)*.27);object-fit:contain;position:absolute;bottom:55px;filter:drop-shadow(0 4px 4px #130a06)}
-.destination[aria-label="Daily"] img,#box .dungeonArt{object-fit:cover;aspect-ratio:1;border-radius:50% 50% 12% 12%;border:6px solid #ffd878;box-shadow:0 0 0 3px #673212,0 0 22px #ffbc42}
+.destination[aria-label="Daily"] img{object-fit:cover;aspect-ratio:1;border-radius:50% 50% 12% 12%;border:6px solid #ffd878;box-shadow:0 0 0 3px #673212,0 0 22px #ffbc42}
 .destination[aria-label="Daily"] img{width:calc(218px + var(--extra)*.21);height:calc(236px + var(--extra)*.26);bottom:84px}
 .destination b{position:relative;font:900 73px/.97 var(--serif);color:#fff0ac;letter-spacing:-2px;-webkit-text-stroke:7px #551700;text-shadow:none;filter:drop-shadow(0 4px 0 #301004) drop-shadow(0 0 5px #f53);z-index:1}
 .destination b:after{content:attr(data-title);position:absolute;inset:0;background:linear-gradient(#fff,#fff6be 41%,#ffb522 60%,#fff2a5 87%);background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0}
@@ -733,6 +733,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 </style>
 <script>if(new URLSearchParams(location.search).has("admin"))document.documentElement.className="admin"</script>
 <link rel="stylesheet" href="materials.css">
+<link rel="stylesheet" href="dungeons.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -863,6 +864,7 @@ header .control{height:41px;width:55px;border-radius:8px}
  <button id="setLobby">แสดงใน Lobby</button>
 </dialog>
 <script src="materials.js"></script>
+<script src="dungeons.js"></script>
 <script src="game-config.js"></script>
 <script>
 "use strict";
@@ -1098,7 +1100,7 @@ function battleHint(){
  if(party.some(h=>h.move))return 'แตะตัวถัดไปเพื่อโจมตีต่อเนื่อง';
  if(items[2]&&living().length<party.length)return 'แตะ Phoenix แล้วเลือกคนที่ล้ม';
  if(items[0]&&living().some(h=>h.hp<h.max*.55))return 'แตะ Potion แล้วเลือกคนเจ็บ';
- if(stageId()===0&&wave===0)return 'แตะการ์ดติดกันเพื่อโจมตีพร้อมกัน';
+ if(!dungeon&&stageId()===0&&wave===0)return 'แตะการ์ดติดกันเพื่อโจมตีพร้อมกัน';
  if(foes.filter(f=>f.hp).length>1)return 'แตะเปลี่ยนเป้า · ดูตัวคูณธาตุบนการ์ด';
  if(available().some(h=>h.energy>=DATA.bbCost))return 'แตะโจมตี · กดค้างแล้วปล่อยใช้ท่า';
  return 'แตะการ์ดโจมตี · ปัดลงตั้งรับ'
@@ -1181,8 +1183,10 @@ function startTurn(){
 
 
 // Economy values the back office can change.
-const rules={maxEnergy:30,energyMinutes:5,orbsPerKill:100,expPerKill:10,goldPerKill:100,winTokens:1,summonPrice:5,hirePrice:1000,dailyGold:1000,dailyTokens:5};
+const rules={maxEnergy:30,energyMinutes:5,orbsPerKill:100,expPerKill:10,goldPerKill:100,winTokens:1,summonPrice:5,hirePrice:1000,dailyGold:1000,dailyTokens:5,
+ dungeonEnergy1:5,dungeonEnergy2:10,dungeonEnergy3:15,dungeonEnergy4:20,dungeonExtra:1};
 const energyInterval=()=>rules.energyMinutes*60000;
+const battleEnergy=()=>dungeon?dungeonCost(dungeon.rank):1;
 function friendUnit(entry){
  if(!entry||typeof entry.name!=='string'||!entry.name.trim()||entry.name.length>60)return;
  const {hero,stars,level,type}=entry;
@@ -1231,18 +1235,18 @@ function chooseHelper(begin){
   $('#hireNote').textContent=pick.name+(hire.disabled?' · Gold ไม่พอ':' · เหลือ '+fmt(profile.gold-rules.hirePrice)+' Gold หลังจ้าง')
  })
 }
-function reset(){chooseHelper(h=>startBattle(encounter(),false,h))}
+function reset(){chooseHelper(h=>startBattle(dungeon?dungeonWaves():encounter(),false,h))}
 function startBattle(waves,continueAuto,helper){
- if(!unlocked(currentStage(),level))return false;
- const now=Date.now();
- if(!stageEnergy(now)){
-  const minutes=Math.ceil((profile.energyFullAt-(rules.maxEnergy-1)*energyInterval()-now)/60000);
-  openBox('Energy หมด','<p>ฟื้น 1 Energy ในอีกประมาณ '+minutes+' นาที</p>',[['เลือกด่าน',()=>returnToList()],['กลับหน้าหลัก',goHome]]);
+ if(!dungeon&&!unlocked(currentStage(),level))return false;
+ const now=Date.now(),energy=battleEnergy();
+ if(stageEnergy(now)<energy){
+  const minutes=Math.ceil((profile.energyFullAt-(rules.maxEnergy-energy)*energyInterval()-now)/60000);
+  openBox('Energy ไม่พอ','<p>ต้องใช้ '+energy+' Energy · ครบในอีกประมาณ '+minutes+' นาที</p>',[['เลือกด่าน',()=>returnToList()],['กลับหน้าหลัก',goHome]]);
   return false
  }
  const cost=helper?rules.hirePrice:0;
  if(profile.gold<cost)return false;
- if(!storeChanges({gold:profile.gold-cost,energyFullAt:Math.max(now,profile.energyFullAt)+energyInterval()})){
+ if(!storeChanges({gold:profile.gold-cost,energyFullAt:Math.max(now,profile.energyFullAt)+energy*energyInterval()})){
   openBox('บันทึกไม่ได้','ตรวจพื้นที่จัดเก็บแล้วลองใหม่ ยังไม่ได้หัก Gold หรือ Energy',[['กลับ',()=>returnToList()]]);
   return false
  }
@@ -1251,7 +1255,7 @@ function startBattle(waves,continueAuto,helper){
  battleWaves=waves;
  if($('#field').hidden)frameId=requestAnimationFrame(frame);
  lobby.hidden=world.hidden=true;$('#field').hidden=$('#panel').hidden=false;resize();
- $('#field').style.setProperty('--scene','url("'+MAP_ART.scenes[stageIndex]+'")');
+ $('#field').style.setProperty('--scene','url("'+MAP_ART.scenes[dungeon?dungeon.info.scene:stageIndex]+'")');
  events=[];fx=[];flight=[];history=[];combo=null;banner=null;shaking=0;auto=continueAuto;clock=0;turn=wave=0;items=supplies.map(item=>item.amount);
  selectedItem=-1;stats={gold:0,bonus:0,crystals:0,hearts:0,hits:0,damage:0,sparks:0,best:0,bursts:0};
  party=members.map((h,i)=>{
@@ -1784,8 +1788,9 @@ function finish(win){
  profile.runs++;
  profile.best=Math.max(profile.best,stats.best);
  const cleared=battleWaves.slice(0,wave).flat().length+foes.filter(enemy=>!enemy.hp).length;
- const firstClear=win&&stageId()===profile.completed;
- const reward=win?stageRecruit():null;
+ const firstClear=win&&!dungeon&&stageId()===profile.completed;
+ const reward=win&&!dungeon?stageRecruit():null;
+ const drops=win&&dungeon?claimDungeon():null;
  if(reward)profile.collection.push(reward);
  if(win){
   profile.wins++;profile.gems+=rules.winTokens;
@@ -1795,9 +1800,10 @@ function finish(win){
  saveProfile();
  phase=win?'win':'loss';update();
  sfx(win?'win':'loss');
- const actions=[['เลือกด่าน',()=>returnToList(firstClear)],['เล่นอีกครั้ง · 1 Energy',reset],['กลับหน้าหลัก',goHome]];
- if(win&&stageId()+1<totalStages)actions.unshift(['ด่านถัดไป · 1 Energy ›',nextStage,'startFight nextStage']);
- openBox(win?'VICTORY':'DEFEAT','<svg class="medal"><use href="#blades"/></svg><b>'+stageCode()+' · '+currentStage().name+'</b>'+
+ const actions=[['เลือกด่าน',()=>returnToList(firstClear)],['เล่นอีกครั้ง · '+battleEnergy()+' Energy',reset],['กลับหน้าหลัก',goHome]];
+ if(win&&!dungeon&&stageId()+1<totalStages)actions.unshift(['ด่านถัดไป · 1 Energy ›',nextStage,'startFight nextStage']);
+ openBox(win?'VICTORY':'DEFEAT','<svg class="medal"><use href="#blades"/></svg><b>'+stageCode()+' · '+battleTitle()+'</b>'+
+  (drops?dropTiles(drops):'')+
   (reward?row('ยูนิตใหม่',DATA.heroes[reward.hero].name+' · '+starText(reward.stars)):'')+row('กำจัดศัตรู',cleared+' / '+battleWaves.flat().length)+row('จำนวนเทิร์น',turn)+row('ดาเมจรวม',fmt(stats.damage))+row('คอมโบสูงสุด',stats.best+' Hits')+row('Spark',stats.sparks)+row('Brave Burst',stats.bursts)+
   row('คริสตัล',stats.crystals+' BC · '+stats.hearts+' HC')+row('Gold จากหีบ',fmt(stats.bonus))+row('Exp Orbs',fmt(cleared*rules.orbsPerKill))+row('รวมรางวัล',cleared*rules.expPerKill+' EXP · '+fmt(stats.gold)+' Gold'+(win?' · '+rules.winTokens+' Token':'')),
   actions)
@@ -1819,9 +1825,9 @@ function closeBox(){
  paused=false;overlay.hidden=true;markDock();meta.inert=world.inert=lobby.inert=$('#field').inert=$('#panel').inert=false;previous=performance.now()
 }
 function menu(){
- openBox(stageCode()+' · '+currentStage().name.toUpperCase(),row('ดาเมจรวม',fmt(stats.damage))+row('Spark',stats.sparks)+row('คอมโบสูงสุด',stats.best+' Hits'),
+ openBox(stageCode()+' · '+battleTitle().toUpperCase(),row('ดาเมจรวม',fmt(stats.damage))+row('Spark',stats.sparks)+row('คอมโบสูงสุด',stats.best+' Hits'),
  [['สู้ต่อ',closeBox],['เลือกด่าน',leaveForMap],['กลับหน้าหลัก',returnHome],['วิธีเล่น',guide],['เสียงเอฟเฟกต์  '+(sound?'เปิด':'ปิด'),()=>{toggleSound();menu()}],
- ['เริ่มใหม่',()=>openBox('RESTART','เริ่มด่านนี้ใหม่โดยใช้ 1 Energy หรือไม่',[['กลับ',menu],['เริ่มการต่อสู้ใหม่',reset,'danger']])]])
+ ['เริ่มใหม่',()=>openBox('RESTART','เริ่มด่านนี้ใหม่โดยใช้ '+battleEnergy()+' Energy หรือไม่',[['กลับ',menu],['เริ่มการต่อสู้ใหม่',reset,'danger']])]])
 }
 function guide(){
  openBox('BATTLE GUIDE',
@@ -2226,6 +2232,7 @@ function setAttackTarget(h,enemy){
  }
 }
 function enemyCue(enemy){
+ if(enemy.picture)return enemy.floats?'cast':'step';
  if(enemy.villager)return 'steel';
  if(enemy.elite)return ['dragon','wolf','knight','splash','wolf','tide'][enemy.art];
  return ['splash','step','lance','blade','tide','wolf','bow','lance','splash','guard',
@@ -2917,8 +2924,8 @@ function drawMonster(foe){
  const load=smooth(m/280)*(1-smooth((m-300)/170));
  const dash=smooth((m-365)/260)*(1-smooth((m-896)/325));
  const flash=clamp(1-(clock-foe.hurt)/122);
- const hover=[2,7,8,17,18].includes(id)?12+Math.sin(t)*5:0;
- const hop=[0,1,3,4,5,10,12,15].includes(id)?32:10;
+ const hover=foe.floats||[2,7,8,17,18].includes(id)?12+Math.sin(t)*5:0;
+ const hop=foe.picture&&!foe.floats||[0,1,3,4,5,10,12,15].includes(id)?32:10;
  const x=foe.x+dash*74-load*13-flash*8,y=foe.y-hover-hop*Math.sin(Math.PI*dash)+load*6;
  shadow(x,foe.y-6,w*.53);
  if(foe.captain){
@@ -2930,11 +2937,13 @@ function drawMonster(foe){
  ctx.save();ctx.globalAlpha=1-death;ctx.translate(x,y);ctx.scale(w/100,w/100);
  ctx.rotate(Math.sin(t)*.024+dash*.13-load*.11);
  if(m)glow(27,-44,19*load+22*dash,color);
- if(monsters[id].villager)ctx.scale(-1,1);
- const pic=images.units[2*(legendaryIds.length+id)+Number(dash>.45)];
- ctx.drawImage(pic,-50,-95,100,100);
+ if(foe.picture?!foe.facesRight:monsters[id].villager)ctx.scale(-1,1);
+ // Material units have one picture each, trimmed to its own proportions.
+ const pic=foe.picture?dungeonPictures[foe.picture]:images.units[2*(legendaryIds.length+id)+Number(dash>.45)];
+ const fit=100/Math.max(pic.naturalWidth,pic.naturalHeight),pw=pic.naturalWidth*fit,ph=pic.naturalHeight*fit;
+ ctx.drawImage(pic,-pw/2,5-ph,pw,ph);
  if(flash||death){
-  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-death)*(.56*flash+.9*death);ctx.drawImage(pic,-50,-95,100,100)
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-death)*(.56*flash+.9*death);ctx.drawImage(pic,-pw/2,5-ph,pw,ph)
  }
  ctx.restore();
  if(m>0)enemyMove.targets.forEach((h,j)=>{
@@ -4207,9 +4216,6 @@ function settings(){
   ['เสียงเอฟเฟกต์  '+(sound?'เปิด':'ปิด'),()=>{toggleSound();settings()}],
   ['ความเร็วการต่อสู้  '+speed+'x',()=>{changeSpeed();settings()}],['GM Mode · Gold / Token',gmMode,'gmOpen'],['กลับ',closeBox]])
 }
-function dailyDungeons(){
- openBox('DAILY DUNGEONS','<img class="preview dungeonArt" alt="" src="'+MAP_ART.scenes[2]+'"><p>ดันเจี้ยนประจำวันยังไม่เปิดให้เข้าเล่น</p>',[['กลับ',closeBox]])
-}
 function bossesNest(){
  openBox('BOSSES NEST','<img class="preview" alt="" src="'+HOME_ART.bosses+'"><p>ยังไม่เปิดให้เข้าต่อสู้ในรังบอส</p>',
   [['ข้อมูลบอส',bossList],['กลับ',closeBox]])
@@ -4486,7 +4492,8 @@ const configFields={
   new Set(v.map(r=>r[0])).size===v.length&&v.reduce((sum,r)=>sum+r[1],0)===100}},
  tiers:{power:decimal(.1,10),cost:whole(0,9999999)},
  rules:{maxEnergy:whole(1,999),energyMinutes:whole(1,1440),orbsPerKill:whole(0,99999),expPerKill:whole(0,9999),goldPerKill:whole(0,99999),winTokens:whole(0,999),
-  summonPrice:whole(0,9999),hirePrice:whole(0,999999),dailyGold:whole(0,999999),dailyTokens:whole(0,9999)}
+  summonPrice:whole(0,9999),hirePrice:whole(0,999999),dailyGold:whole(0,999999),dailyTokens:whole(0,9999),
+  dungeonEnergy1:whole(1,999),dungeonEnergy2:whole(1,999),dungeonEnergy3:whole(1,999),dungeonEnergy4:whole(1,999),dungeonExtra:whole(0,99)}
 };
 const byId=list=>Object.fromEntries(list.map((entry,i)=>[entry.id??String(i),entry]));
 // Built-in values as the back office shows them, taken before any change is applied.
@@ -4586,15 +4593,28 @@ const totalStages=stages.reduce((start,s)=>{s.start=start;return start+s.count},
 if(!Number.isInteger(profile.completed)||profile.completed<0||profile.completed>totalStages)profile.completed=0;
 let stageIndex=0,level=1,pageStart=1,battleWaves,foes;
 const currentStage=()=>stages[stageIndex];
-const stageCode=()=> (stageIndex+1)+'-'+level;
+const stageCode=()=>dungeon?dungeonCode():(stageIndex+1)+'-'+level;
+const battleTitle=()=>dungeon?dungeonTitle():currentStage().name;
 const stageId=()=>currentStage().start+level-1;
 const unlocked=(area,n)=>Number.isInteger(n)&&n>=1&&n<=area.count&&area.start+n-1<=profile.completed;
-const sprite=enemy=>enemy.elite?enemyPortraits[enemy.art]:MOB_ART[enemy.art];
+const sprite=enemy=>enemy.picture||(enemy.elite?enemyPortraits[enemy.art]:MOB_ART[enemy.art]);
 function stageRecruit(){
  const hero=level===currentStage().count;
  const mob=battleWaves[0][0].art;
  const id=hero?pick(heroPool()):monsters[mob].unit;
  return {hero:id,level:1,type:pick(Object.keys(types)),stars:hero?(stageIndex>=3?4:3):DATA.heroes[id].startStars}
+}
+// Enemy strength at a point on the 75-stage curve.
+function foePower(depth,strength){
+ return {hp:Math.round((2100+depth*375)*strength/50)*50,
+  atk:Math.round((115+depth*9)*strength),targets:depth<15?1:depth<40?2:3}
+}
+function promoteCaptain(foe){
+ foe.captain=true;
+ foe.hp=Math.max(22500,Math.round(foe.hp*2.4/50)*50);
+ foe.atk=Math.max(430,Math.round(foe.atk*1.16));
+ foe.targets=Math.max(2,foe.targets);
+ return foe
 }
 function encounter(n=level){
  const area=currentStage(),depth=area.start+n-1;
@@ -4606,18 +4626,10 @@ function encounter(n=level){
   const slots=last?(finale?pick([1,2]):1):pick([2,3]);
   const types=depth===0?[[0],[3,0],[0]][i]:sample(area.pool,slots);
   if(depth>0)while(types.length<slots)types.push(pick(area.pool));
-  const group=types.map(type=>{
-   const strength=1+(type%4)*.055;
-   return {...monsters[type],hp:Math.round((2100+depth*375)*strength/50)*50,
-    atk:Math.round((115+depth*9)*strength),targets:depth<15?1:depth<40?2:3}
-  });
+  const group=types.map(type=>({...monsters[type],...foePower(depth,1+(type%4)*.055)}));
   if(finale)group.push({...DATA.bosses[area.guardian],elite:true});
-  else if(last){
-   const captain=group[0];captain.captain=true;
-   captain.hp=Math.max(22500,Math.round(captain.hp*2.4/50)*50);
-   captain.atk=Math.max(430,Math.round(captain.atk*1.16));
-   captain.targets=Math.max(2,captain.targets)
-  }else if(depth===0?i===1:Math.random()<.32)group.treasure=pick([100,150,200]);
+  else if(last)promoteCaptain(group[0]);
+  else if(depth===0?i===1:Math.random()<.32)group.treasure=pick([100,150,200]);
   return group
  })
 }
@@ -4688,22 +4700,25 @@ function showLevels(start){
   button.onclick=()=>previewLevel(n,waves);list.append(button)
  }
 }
+function waveRows(waves,label='WAVE'){
+ return waves.map((group,i)=>{
+  const icons=group.map(e=>'<img src="'+sprite(e)+'" alt="'+e.name+'" title="'+e.name+'">').join('');
+  const isBoss=group.some(e=>e.elite||e.captain);
+  return '<div class="waveRow'+(isBoss?' bossWave':'')+'"><b>'+label+' '+(i+1)+'</b><span>'+icons+'</span><small>'+(isBoss?(group[0].captain?'หัวหน้า':'BOSS'):group.length+' ตัว')+'</small></div>'
+ }).join('')
+}
 function previewLevel(n,waves){
  if(!unlocked(currentStage(),n))return;
  level=n;
  const count=waves.flat().length,guardian=waves.at(-1).find(enemy=>enemy.elite);
- const preview=waves.map((group,i)=>{
-  const icons=group.map(e=>'<img src="'+sprite(e)+'" alt="'+e.name+'" title="'+e.name+'">').join('');
-  const isBoss=group.some(e=>e.elite||e.captain);
-  return '<div class="waveRow'+(isBoss?' bossWave':'')+'"><b>WAVE '+(i+1)+'</b><span>'+icons+'</span><small>'+(isBoss?(group[0].captain?'หัวหน้า':'BOSS'):group.length+' ตัว')+'</small></div>'
- }).join('');
- openBox('STAGE '+stageCode(),'<strong>'+missionTitles[stageIndex][n-1]+'</strong><div class="waveList">'+preview+'</div>'+
+ openBox('STAGE '+stageCode(),'<strong>'+missionTitles[stageIndex][n-1]+'</strong><div class="waveList">'+waveRows(waves)+'</div>'+
   row('รวม',waves.length+' เวฟ · ศัตรู '+count+' ตัว')+row('Energy',stageEnergy()+' / '+rules.maxEnergy+' · ใช้ 1 ต่อครั้ง')+row('รางวัลเมื่อชนะ',guardian?(stageIndex>=3?'ฮีโร่ 4★':'ฮีโร่ 3★'):monsters[waves[0][0].art].name+' '+DATA.heroes[monsters[waves[0][0].art].unit].startStars+'★')+row('Exp Orbs',fmt(count*rules.orbsPerKill))+row('รางวัลหลัก',count*10+' EXP · '+fmt(count*100)+' Gold · 1 Token')+
   (guardian?'<p><strong>'+guardian.name+' · '+guardian.skill+'</strong><br>'+guardian.effect+'</p>':''),
   [['เริ่มต่อสู้',()=>chooseHelper(h=>startBattle(waves,false,h)),'startFight'],['กลับ',closeBox]])
 }
 
 function openMap(){
+ dungeon=null;
  cancelAnimationFrame(frameId);
  refreshProfile();phase='map';lobby.hidden=true;world.hidden=false;$('#field').hidden=$('#panel').hidden=true;
  $('#overview').hidden=false;$('#areaView').hidden=true;
@@ -4723,6 +4738,7 @@ function openMap(){
  $('#mapProgress b').textContent=profile.completed+'/'+totalStages
 }
 function returnToList(next=false){
+ if(dungeon)return returnToDungeon();
  const area=stageIndex,n=level;
  openMap();
  if(next&&stageIndex!==area)return;
