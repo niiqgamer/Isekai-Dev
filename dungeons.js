@@ -35,7 +35,7 @@ function dungeonWaves() {
  const foe = stars => {
   const unit = materialUnit(family,stars);
   return {name:unit.name, element:unit.element ?? 'neutral', skill:info.skill, picture:unit.art,
-   floats:info.floats, facesRight:family === 'awaken' && stars >= 3, ...foePower(depth,1+stars*.03)};
+   floats:info.floats, facesRight:materialFacesRight(unit), ...foePower(depth,1+stars*.03)};
  };
  return Array.from({length:battles},(_,i) => {
   if (i === battles-1) return [promoteCaptain(foe(rank))];
