@@ -774,6 +774,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 <link rel="stylesheet" href="materials.css">
 <link rel="stylesheet" href="dungeons.css">
 <link rel="stylesheet" href="daily.css">
+<link rel="stylesheet" href="ultimate.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -897,6 +898,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 <script src="materials.js"></script>
 <script src="dungeons.js"></script>
 <script src="daily.js"></script>
+<script src="ultimate.js"></script>
 <script src="game-config.js"></script>
 <script>
 "use strict";
@@ -1640,10 +1642,11 @@ function attack(i,rank=0){
  if(rank){
   h.energy-=cost;if(h.reserved===rank)h.reserved=0;stats.bursts++;
   sfx('cast',h.x);
-  schedule(times[0]-360,()=>{
+  // UC shows its name in the full-screen cut scene instead.
+  if(rank<3)schedule(times[0]-360,()=>{
    if(!h.move.target.hp)return;
-   showBanner(comboNames[rank]+' • '+comboTitle(h,rank),rank===3?'#b04dff':h.color,[0,680,930,1130][rank],galleryIndex(h));
-   if(rank>1)sfx(['dragon','splash','bow','thunder','void','revive','void','bow','knight'][h.art],h.x,.54)
+   showBanner(comboNames[rank]+' • '+comboTitle(h,rank),h.color,rank===2?930:680,galleryIndex(h));
+   if(rank===2)sfx(['dragon','splash','bow','thunder','void','revive','void','bow','knight'][h.art],h.x,.54)
   });
  }
  const strikes=strikePlan(h,times);
@@ -1656,7 +1659,8 @@ function attack(i,rank=0){
   schedule(strike.ms,()=>{if(h.move.target.hp)hit(h,rank,strike,batch)})
  }
  schedule(times.at(-1)+280,()=>{h.move=null;updateCard(h);$('#hint').textContent=battleHint();checkEnd()});
- update()
+ update();
+ if(rank===3)playUltimate(h)
 }
 // Stagger orders in game time. Each tap uses the normal Spark and targeting rules.
 const autoTapMs=180;
@@ -1920,7 +1924,7 @@ function menu(){
 function guide(){
  openBox('BATTLE GUIDE',
   row('แตะการ์ด','โจมตีปกติ')+row('กดค้างแล้วปล่อย','ใช้ท่าสูงสุดที่พร้อม')+row('→ ปัดขวา','C1 ใช้เกจ 100%')+row('↑ ปัดขึ้น','C2 ใช้เกจ 200%')+row('↓ ปัดลง','Guard ลดดาเมจ 50%  +15 BC')+
-  '<p><strong>C1 C2 UC</strong> กดปุ่มบนการ์ดเพื่อจองท่าไว้ก่อนได้ แม้เป็นตาของศัตรูหรือเกจยังไม่พอ แล้วแตะการ์ดเพื่อใช้ หลอดเหลือง C1 100% ฟ้า C2 200% ม่วง UC 300% ถ้าเกจไม่พอจะโจมตีปกติและจองต่อ กดซ้ำเพื่อยกเลิก ปุ่มสีเทาคือ Passive</p>'+
+  '<p><strong>C1 C2 UC</strong> กดปุ่มบนการ์ดเพื่อจองท่าไว้ก่อนได้ แม้เป็นตาของศัตรูหรือเกจยังไม่พอ แล้วแตะการ์ดเพื่อใช้ หลอดเหลือง C1 100% ฟ้า C2 200% ม่วง UC 300% แตะจอเพื่อข้ามคัตซีน UC ถ้าเกจไม่พอจะโจมตีปกติและจองต่อ กดซ้ำเพื่อยกเลิก ปุ่มสีเทาคือ Passive</p>'+
   '<p>แตะศัตรูเพื่อเลือกเป้าให้คำสั่งถัดไป ฮีโร่แต่ละคนออกท่าได้ครั้งเดียวต่อเทิร์น แตะหลายใบต่อกันได้ทันที จากนั้นศัตรูที่รอดจะโจมตีสวน ทุก 3 เทิร์น บอสใช้ <strong>OVERDRIVE</strong> โจมตีทั้งทีม</p>'+
   '<p><strong>SPARK!</strong> แตะการ์ดใบต่อไประหว่างแถบสีทองยังขึ้นอยู่ ฮีโร่จะโจมตีเป้าเดียวกันให้ทันฮิตแรกหรือฮิตถัดไป เมื่อฮีโร่ต่างคนโจมตีศัตรูตัวเดียวกันห่างกันไม่เกิน '+DATA.sparkMs+' มิลลิวินาที ฮิตที่ตามมาจะแรงขึ้น ×'+DATA.sparkMultiplier+' ดูจังหวะฮิตได้ใน Units</p>'+
   '<p><strong>Auto</strong> ส่งฮีโร่เป็นคู่ ให้คนที่ชนะธาตุออกก่อน และเก็บเกจไว้ถ้าท่าปกติน่าจะปิดงานได้ ตัวที่จองท่าไว้จะเก็บเกจจนใช้ท่านั้นได้ กดซ้ำเพื่อหยุดสั่งคนถัดไป<br>คริสตัลฟ้าเติมเกจ '+DATA.bc+'% คริสตัลชมพูฟื้น '+DATA.hc+' HP<br>แตะไอเทมแล้วเลือกการ์ด ใช้ได้โดยไม่เสียเทิร์น แตะไอเทมเดิมเพื่อยกเลิก<br>แตะหีบหลังสู้เพื่อรับทองเพิ่ม Auto เปิดหีบให้เอง</p>'+
@@ -3121,7 +3125,7 @@ function drawOverlay(){
    ctx.fillStyle=grad;ctx.fillRect(0,-34,510,68);
    ctx.save();ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(212,-34);ctx.lineTo(158,34);ctx.lineTo(0,34);ctx.clip();
    ctx.drawImage(images.faces[banner.face],-24+p*20,-117,271,271);ctx.restore();
-   if(/^(C2|UC) •/.test(banner.text)){
+   if(banner.text.startsWith('C2 •')){
     for(let n=0;n<3;n++)path([[166+n*8,33],[218+n*8,-33]],n===1?'#fff7cf':banner.color,3);
     path([[216,-26],[482,-26],[514,-31]],'#ffe6a7');
     path([[175,25],[415,25],[455,30]],'#ffe6a7')
