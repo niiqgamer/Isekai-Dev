@@ -74,29 +74,48 @@ header .control{height:41px;width:55px;border-radius:8px}
 .card .orb{position:absolute;bottom:4px;left:4px;width:31px;height:31px}
 .orb:before{content:"";position:absolute;inset:2px;border-radius:100%;background:radial-gradient(ellipse at 38% 12%,#fff9,transparent 36%),radial-gradient(circle at 50% 87%,var(--tone),var(--dark) 75%);box-shadow:inset 0 0 2px black}
 .orb svg{position:relative;width:21px;height:21px;color:white;filter:drop-shadow(0 1px 1px var(--dark))}
-.stats{position:absolute;inset:2px 9px 5px 99px;display:flex;flex-direction:column;justify-content:space-evenly;line-height:1}
+.stats{position:absolute;inset:2px 9px 34px 99px;display:flex;flex-direction:column;justify-content:space-evenly;line-height:1}
 .title{font:bold 23px/1.15 var(--serif);justify-content:space-between;color:#fff8ea;text-shadow:1px 2px 2px #000}
-.title:after{content:"";height:1px;position:absolute;top:33px;width:100%;background:linear-gradient(90deg,var(--tone),transparent);opacity:.7}
+.title:after{content:"";height:1px;position:absolute;top:26px;width:100%;background:linear-gradient(90deg,var(--tone),transparent);opacity:.7}
 .line,.gauge{justify-content:space-between;font-weight:700;gap:5px}
 .line{font-size:16px;margin:4px 0 0;letter-spacing:-.3px}
-.line small,.gauge small{font-size:13px;font-weight:900;font-style:italic;color:#7efe99;letter-spacing:0}
+.line small{font-size:13px;font-weight:900;font-style:italic;color:#7efe99;letter-spacing:0}
 .line span span{font-size:14px;color:#d5dfed}
+.health small,.gauge small{font-size:13px;font-weight:900;font-style:italic;letter-spacing:0}
+.health small,.hpVal{position:absolute;top:0;left:5px;color:#fff;font-size:12px;line-height:15px;text-shadow:0 0 2px #000,0 1px 2px #000,1px 0 1px #000}
+.hpVal{left:auto;right:5px;font-size:14px;font-weight:700;letter-spacing:-.3px}
+.hpVal span{font-size:12px;color:#e6f2e6}
 .gauge small{color:#ffde76;min-width:19px}
 .rail{position:relative;display:block;height:11px;background:#070b15;flex:auto;box-shadow:0 0 0 1px #020412,inset 0 -1px 1px #66758a;border-radius:3px;overflow:hidden;border:1px solid #576275}
 .rail i,.rail em{position:absolute;inset:0;transform-origin:left;transition:transform .23s ease-out;background:linear-gradient(#c6ff8a,#49ec53 35%,#15ac3f 62%,#6cec4d)}
-.health{flex:none;height:14px;margin-block:1px 2px}
+.health{flex:none;height:17px}
+.health i{background:linear-gradient(#77d850,#219e38 40%,#0c7a2c 62%,#3dae37)}
 .gauge .rail{height:10px;border-color:#6c6562}
 .gauge i{background:linear-gradient(#fff9a1,#ffda33 42%,#ff9510 72%,#ffd35b)}
 .gauge em{background:linear-gradient(#d4ffff,#40f6ff 36%,#1191ff 70%,#33ebff)}
-.super .gauge small{color:#79faff}
-.cast{display:none;z-index:2;position:absolute;right:7px;top:5px;background:linear-gradient(#fff9bf,#ffc125 55%,#ff9123);border:1px solid #fff4b5;font:900 italic 14px Arial;color:#491e05;border-radius:6px;box-shadow:0 0 7px orange;text-shadow:0 1px #fff8;padding:3px 6px}
+.gauge em+em{background:linear-gradient(#f5dcff,#d07cff 36%,#8a28ee 70%,#c466ff)}
+.gauge[data-charge="2"]>*{color:#79faff}
+.gauge[data-charge="3"]>*{color:#dfa6ff}
 .ready{background:#ffe974;box-shadow:0 0 0 1px #f99d13,0 0 10px #ffb322}
-.ready .cast{display:block}
 .ready .inside{box-shadow:inset 0 0 10px #ffba3180}
 .ready:after{position:absolute;content:"";inset:0;background:linear-gradient(105deg,transparent 36%,#fff7 49%,transparent 62%);animation:shine 3s infinite;pointer-events:none}
 @keyframes shine{0%,60%{translate:-110%}100%{translate:110%}}
-.super.ready,.super .cast{background:linear-gradient(#edffff,#32e6ff);box-shadow:0 0 9px cyan}
-.super .cast{color:#033453}
+.super.ready{background:linear-gradient(#edffff,#32e6ff);box-shadow:0 0 9px cyan}
+.ultimate.ready{background:linear-gradient(#f8e6ff,#b04dff);box-shadow:0 0 10px #b44dff}
+/* Combo buttons sit over the card, so they stay usable after the hero has acted. */
+.slot{position:relative;min-width:0}
+.slot .card{position:absolute;inset:0;width:100%;height:100%}
+.combos{position:absolute;left:101px;right:9px;bottom:6px;height:26px;z-index:1;display:flex;gap:5px}
+.combos button{--c:#ffcf3f;--ink:#4b2300;position:relative;flex:1;border:1.5px solid color-mix(in srgb,var(--c) 58%,#101a31);border-radius:6px;background:#0a1226e8;color:var(--c);font:900 italic 14px/1 Arial;text-shadow:0 1px 1px #000}
+.combos button:nth-child(2){--c:#4fe9ff;--ink:#032c4c}
+.combos button:nth-child(3){--c:#cf8bff;--ink:#270047}
+.combos button:after{content:"";position:absolute;inset:-6px -3px}
+.combos .full{background:linear-gradient(#fffc,transparent 45%),var(--c);border-color:#fff9;color:var(--ink);text-shadow:0 1px #fff7}
+.combos [aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1.5px var(--c),0 0 9px 2px var(--c)}
+.combos [aria-pressed=true]:before{content:"✓";position:absolute;right:-4px;bottom:-6px;width:16px;height:16px;border-radius:50%;background:#fff;color:#12213f;font:900 12px/16px Arial;text-align:center;text-shadow:none;box-shadow:0 1px 3px #000}
+.combos button:disabled{background:#3a3f49;border-color:#60656f;color:#969ba5;text-shadow:none}
+.ko+.combos,.dim+.combos,.recipient+.combos{opacity:.35;pointer-events:none}
+.card:has(.command:not(:empty))+.combos{visibility:hidden}
 .card.used{filter:saturate(.53) brightness(.68)}
 .card.acting{background:#9dffff;box-shadow:0 0 10px #5aeaff}
 .acting .mark{display:block;border-color:#80faff;color:#d8ffff;background:#074560eb}
@@ -106,7 +125,6 @@ header .control{height:41px;width:55px;border-radius:8px}
 .mark{position:absolute;left:7px;top:33px;width:74px;text-align:center;display:none;font:700 15px var(--serif);border-block:1px solid #ffdf90;background:#07091bde;padding:3px;color:#ffeeb6}
 .used .mark,.ko .mark{display:block}
 .energy{font:700 13px Arial;min-width:32px;color:#ffdf85;text-align:right}
-.super .energy{color:#85f5ff}
 .match{position:absolute;bottom:7px;left:37px;background:#100d1be0;padding:3px 5px;border-radius:5px;font:bold italic 14px Arial;color:#ffdc68}
 .match:empty,.command:empty{display:none}
 .match.resist{color:#91daff}
@@ -885,7 +903,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 // Character data. Timings are milliseconds from the start of the dash at 1x.
 // See character.md for the character prompt and animation conventions. Add a hero here, give them an art index in the embedded atlas, then edit party.
 // The first timestamp is attackDelay. Differences between adjacent hits are the
-// hit intervals. Normal, BB and SBB each have a complete list of impact times.
+// hit intervals. Normal, C1 (bbFrames) and C2 (sbbFrames) have complete lists of impact times; UC extends C2.
 const DATA = {
  "party":["kael","mira","sylvan","leon","nyx","aria","lune","veyra","bram"],
  "formation":[[327,264],[381,346],[327,429],[435,264],[435,429],[489,346]],
@@ -909,7 +927,7 @@ const DATA = {
   {"name":"Ignivar","art":2,"element":"fire","hp":57000,"atk":850,"targets":4,"skill":"Crimson Ruin","effect":"เผาซ้ำอีก 22% ของดาเมจครั้งแรก"},
   {"name":"Giant Slime","art":3,"element":"earth","hp":36500,"atk":365,"targets":2,"skill":"Royal Jelly","effect":"ฟื้นฟู HP ตัวเอง 8% หลังโจมตี"},
   {"name":"Boar King","art":4,"element":"earth","hp":43500,"atk":470,"targets":2,"skill":"Tusk Charge","effect":"ชนซ้ำอีกครั้งด้วยพลัง 65% ของครั้งแรก"},
-  {"name":"Kraken","art":5,"element":"water","hp":51000,"atk":590,"targets":3,"skill":"Abyssal Grip","effect":"รัดด้วยหนวด ลดเกจ BB 25 หน่วย"}
+  {"name":"Kraken","art":5,"element":"water","hp":51000,"atk":590,"targets":3,"skill":"Abyssal Grip","effect":"รัดด้วยหนวด ลดเกจคอมโบ 25%"}
 
  ],
  "approachMs":800,"minApproachMs":400,"sparkMs":50,"sparkMultiplier":1.5,"bc":15,"hc":390,"bbCost":100
@@ -973,8 +991,24 @@ function elementMultiplier(attacker,defender){
 }
 function swipe(dx,dy,threshold){
  if(Math.max(Math.abs(dx),Math.abs(dy))<threshold)return 'tap';
- if(Math.abs(dx)>Math.abs(dy))return dx>0?'bb':'cancel';
- return dy<0?'sbb':'guard'
+ if(Math.abs(dx)>Math.abs(dy))return dx>0?'c1':'cancel';
+ return dy<0?'c2':'guard'
+}
+// Three combos share one gauge: C1 takes 100%, C2 200% and UC 300%.
+const comboNames=['ATTACK','C1','C2','UC'],passiveKeys=['','c1Passive','c2Passive','ucPassive'];
+const maxGauge=3*DATA.bbCost;
+const addGauge=(h,n)=>{h.energy=Math.min(maxGauge,h.energy+n)};
+const isPassive=(h,rank)=>h[passiveKeys[rank]]===true;
+const comboTitle=(h,rank)=>rank===3?ultimateSkill(h):rank===2?secondSkill(h):h.skill;
+// The strongest combo the gauge can pay for now. Passive ones are never cast.
+const comboRank=h=>[3,2,1].find(rank=>!isPassive(h,rank)&&h.energy>=rank*DATA.bbCost)||0;
+// A plain tap casts the reserved combo, or attacks normally while the gauge is still filling.
+const reservedRank=h=>h.reserved&&h.energy>=h.reserved*DATA.bbCost?h.reserved:0;
+function reserve(i,rank){
+ const h=party[i];
+ if(paused||selectedItem>=0||!h.hp||isPassive(h,rank)||['win','loss'].includes(phase))return;
+ h.reserved=h.reserved===rank?0:rank;
+ updateCard(h);$('#hint').textContent=battleHint()
 }
 function bindCard(card,i){
  const preview=card.querySelector('.command');
@@ -993,10 +1027,10 @@ function bindCard(card,i){
    const h=party[i];
    if(!drag||!canAct()||h.used)return;
    drag.held=true;
-   const rank=Math.floor(h.energy/DATA.bbCost);
+   const rank=comboRank(h);
    preview.classList.toggle('blocked',!rank);
-   preview.innerHTML=(rank===2?secondSkill(h):rank?h.skill:'BB '+h.energy+' / 100%')+
-    '<small>'+(rank?'ปล่อยใช้ '+(rank===2?'SBB':'BB'):'เกจยังไม่เต็ม')+' · ← ยกเลิก</small>'
+   preview.innerHTML=(rank?comboTitle(h,rank):'เกจ '+h.energy+'%')+
+    '<small>'+(rank?'ปล่อยใช้ '+comboNames[rank]:'ยังไม่มีท่าที่พร้อม')+' · ← ยกเลิก</small>'
   },300);
  };
  card.onpointermove=e=>{
@@ -1005,10 +1039,10 @@ function bindCard(card,i){
   const action=direction(e),h=party[i];
   if(action==='tap'){if(!drag.held)preview.replaceChildren();return}
   clearTimeout(drag.timer);drag.held=false;
-  const cost=action==='sbb'?2*DATA.bbCost:action==='bb'?DATA.bbCost:0;
-  const label={bb:'→ BB',sbb:'↑ SBB',guard:'↓ GUARD',cancel:'ยกเลิก'}[action];
-  const detail=cost?h.energy+' / '+cost+'%':action==='guard'?'ลดดาเมจ 50%  ·  +'+DATA.guardBC+' BC':'';
-  preview.classList.toggle('blocked',h.energy<cost);
+  const rank={c1:1,c2:2}[action]||0,cost=rank*DATA.bbCost,passive=isPassive(h,rank);
+  const label={c1:'→ C1',c2:'↑ C2',guard:'↓ GUARD',cancel:'ยกเลิก'}[action];
+  const detail=passive?'PASSIVE':cost?h.energy+' / '+cost+'%':action==='guard'?'ลดดาเมจ 50%  ·  +'+DATA.guardBC+' BC':'';
+  preview.classList.toggle('blocked',passive||h.energy<cost);
   preview.innerHTML=label+'<small>'+detail+'</small>'
  };
  card.onpointercancel=card.onlostpointercapture=e=>{if(e.pointerId===drag?.id)clear()};
@@ -1018,11 +1052,11 @@ function bindCard(card,i){
   clear();
   if(!valid||action==='cancel')return;
   if(selectedItem>=0){if(action==='tap')applyItem(i);return}
-  if(held&&action==='tap')return attack(i,Math.max(1,Math.floor(party[i].energy/DATA.bbCost)));
+  if(held&&action==='tap')return attack(i,comboRank(party[i])||1);
   if(action==='guard')guard(i);
-  else attack(i,action==='bb'?1:action==='sbb'?2:0)
+  else attack(i,{c1:1,c2:2}[action]||reservedRank(party[i]))
  };
- card.onclick=e=>{if(e.detail===0)selectedItem>=0?applyItem(i):attack(i)};
+ card.onclick=e=>{if(e.detail===0)selectedItem>=0?applyItem(i):attack(i,reservedRank(party[i]))};
  card.onkeydown=e=>{
   if(!['ArrowDown','ArrowUp','ArrowRight'].includes(e.key))return;
   e.preventDefault();
@@ -1032,7 +1066,7 @@ function bindCard(card,i){
 }
 // Preserve the cadence of each weapon after the opening run.
 function hitFrames(h,rank){
- const frames=rank===2?h.sbbFrames:rank===1?h.bbFrames:h.frames;
+ const frames=[h.frames,h.bbFrames,h.sbbFrames,h.ucFrames][rank];
  return frames.map(ms=>ms+DATA.approachMs)
 }
 // Only the opening runner sets the deadline. Extra taps never extend the window.
@@ -1060,7 +1094,7 @@ function makeCards(members=roster){
  cards.length=0;$('#cards').replaceChildren();
  members.forEach((h,i)=>{
   const id=h.hero,card=document.createElement('button');
-  for(const rank of [0,1,2]){
+  for(const rank of [0,1,2,3]){
    const frames=hitFrames(h,rank);
    if(!Array.isArray(frames)||!frames.length||(!rank&&frames.length!==h.hits)||
       frames.some((ms,j)=>!Number.isFinite(ms)||ms<=0||(j&&ms<=frames[j-1])))
@@ -1068,34 +1102,51 @@ function makeCards(members=roster){
   }
   card.className='card';card.toggleAttribute('data-mob',h.mob!=null);card.style.setProperty('--tone',elements[h.element][1]);
   card.innerHTML='<span class="inside"><img alt="" class="face" src="'+unitArt(h,ART.faces)+'">'+orb(h.element)+
-   '<span class="stats"><span class="title">'+h.name+(h.boost?' <small class="teamBoost">↑30%</small>':'')+'</span><span class="line"><small>HP</small><span class="hpVal"></span></span>'+
-   '<span class="rail health"><i></i></span><span class="gauge"><small>BB</small><span class="rail"><i></i><em></em></span><span class="energy"></span></span></span>'+
-   '<span class="match"></span><span class="mark"></span></span><span class="cast"></span><span class="command"></span>';
-  card.style.gridArea=h.helper?'2 / 2':teamAreas[i];
+   '<span class="stats"><span class="title">'+h.name+(h.boost?' <small class="teamBoost">↑30%</small>':'')+'</span>'+
+   '<span class="rail health"><i></i><small>HP</small><span class="hpVal"></span></span><span class="gauge"><small>C1</small><span class="rail"><i></i><em></em><em></em></span><span class="energy"></span></span></span>'+
+   '<span class="match"></span><span class="mark"></span></span><span class="command"></span>';
+  const slot=document.createElement('div'),combos=document.createElement('div');
+  slot.className='slot';combos.className='combos';
+  for(const rank of [1,2,3]){
+   const button=document.createElement('button');
+   button.textContent=comboNames[rank];button.onclick=()=>reserve(i,rank);
+   combos.append(button)
+  }
+  slot.append(card,combos);
+  slot.style.gridArea=h.helper?'2 / 2':teamAreas[i];
   if(h.helper)card.querySelector('.title').prepend('✦ ')
-  $('#cards').append(card);
+  $('#cards').append(slot);
   const find=q=>card.querySelector(q);
-  cards.push({card,hp:find('.hpVal'),bar:find('.health i'),bb:find('.gauge i'),sbb:find('.gauge em'),label:find('.gauge small'),cast:find('.cast'),mark:find('.mark'),
+  cards.push({card,hp:find('.hpVal'),bar:find('.health i'),gauge:find('.gauge'),charges:card.querySelectorAll('.gauge i,.gauge em'),label:find('.gauge small'),combos:combos.children,mark:find('.mark'),
    energy:find('.energy'),match:find('.match'),cancel:bindCard(card,i)});
  })
  if(!members.some(h=>h.helper))$('#cards').insertAdjacentHTML('beforeend',emptyHelper)
 }
 function updateCard(h){
- const ui=cards[h.i], rank=Math.floor(h.energy/DATA.bbCost),dead=h.hp<=0;
- ui.card.className='card'+(dead?' ko':h.guarding?' used guarding':h.move?' acting':h.used?' used':rank?' ready':'')+(rank===2?' super':'');
+ const ui=cards[h.i], rank=comboRank(h),charge=Math.floor(h.energy/DATA.bbCost),dead=h.hp<=0;
+ ui.card.className='card'+(dead?' ko':h.guarding?' used guarding':h.move?' acting':h.used?' used':rank?' ready':'')+['','',' super',' ultimate'][rank];
  const choosing=selectedItem>=0;
  ui.card.disabled=choosing?!itemAccepts(selectedItem,h):dead||h.used||phase!=='player'||!boss.hp;
  if(choosing)ui.card.className='card '+(ui.card.disabled?'dim':'recipient');
  if(ui.card.disabled)ui.cancel();
  if(ui.lastHp!==h.hp){ui.hp.innerHTML=fmt(h.hp)+'<span> / '+fmt(h.max)+'</span>';ui.lastHp=h.hp}
- ui.cast.textContent=rank===2?'↑ SBB':'→ BB';ui.label.textContent=rank===2?'SBB':'BB';
+ ui.gauge.dataset.charge=charge;ui.label.textContent=comboNames[charge||1];
  ui.energy.textContent=h.energy+'%';
  const mult=elementMultiplier(h.element,boss.element);
  ui.match.textContent=mult===1||!boss.hp||choosing?'':'×'+mult;
  ui.match.classList.toggle('resist',mult<1);
- ui.mark.textContent=choosing?supplies[selectedItem].name:dead?'K.O.':h.guarding?'GUARD':h.move?['ATTACK','BB','SBB'][h.move.rank]:'DONE';
- ui.card.setAttribute('aria-label',(choosing?supplies[selectedItem].name+' ':'')+h.name+' '+h.element+' HP '+h.hp+' BB '+h.energy+'% ×'+mult+(h.guarding?' Guard':''));
- scaleBar(ui.bar,h.hp/h.max);scaleBar(ui.bb,h.energy/DATA.bbCost);scaleBar(ui.sbb,h.energy/DATA.bbCost-1)
+ ui.mark.textContent=choosing?supplies[selectedItem].name:dead?'K.O.':h.guarding?'GUARD':h.move?comboNames[h.move.rank]:'DONE';
+ ui.card.setAttribute('aria-label',(choosing?supplies[selectedItem].name+' ':'')+h.name+' '+h.element+' HP '+h.hp+' เกจ '+h.energy+'% ×'+mult+(h.guarding?' Guard':''));
+ scaleBar(ui.bar,h.hp/h.max);
+ ui.charges.forEach((bar,n)=>scaleBar(bar,h.energy/DATA.bbCost-n));
+ [...ui.combos].forEach((button,n)=>{
+  const slot=n+1,passive=isPassive(h,slot),full=h.energy>=slot*DATA.bbCost,held=h.reserved===slot;
+  button.disabled=passive||dead;
+  button.classList.toggle('full',full&&!passive);
+  button.setAttribute('aria-pressed',held);
+  button.title=comboTitle(h,slot)+(passive?' · Passive':' · '+slot*DATA.bbCost+'%');
+  button.setAttribute('aria-label',(held?'ยกเลิกจอง ':'จอง ')+comboNames[slot]+' '+h.name+' '+comboTitle(h,slot)+(passive?' Passive':full?' พร้อมใช้':' เกจยังไม่พอ'))
+ })
 }
 function updateBoss(){
  $('#bossHP').innerHTML=!boss.hp?'✦　'+fmt(stats.gold)+' Gold　✦':fmt(boss.hp)+' <small>/ '+fmt(boss.max)+'</small>';
@@ -1116,7 +1167,8 @@ function battleHint(){
  if(items[0]&&living().some(h=>h.hp<h.max*.55))return 'แตะ Potion แล้วเลือกคนเจ็บ';
  if(!dungeon&&stageId()===0&&wave===0)return 'แตะการ์ดติดกันเพื่อโจมตีพร้อมกัน';
  if(foes.filter(f=>f.hp).length>1)return 'แตะเปลี่ยนเป้า · ดูตัวคูณธาตุบนการ์ด';
- if(available().some(h=>h.energy>=DATA.bbCost))return 'แตะโจมตี · กดค้างแล้วปล่อยใช้ท่า';
+ if(available().some(reservedRank))return 'แตะการ์ดเพื่อใช้ท่าที่จองไว้';
+ if(available().some(comboRank))return 'กด C1 C2 UC เพื่อจอง แล้วแตะการ์ด';
  return 'แตะการ์ดโจมตี · ปัดลงตั้งรับ'
 }
 function updateSparkCue(){
@@ -1286,7 +1338,7 @@ function startBattle(waves,continueAuto,helper){
  selectedItem=-1;stats={gold:0,hits:0,damage:0,sparks:0,best:0,bursts:0};
  party=members.map((h,i)=>{
   const [x,y]=DATA.formation[h.helper?5:i];
-  return {...h,i,max:h.hp,energy:h.bb,x,y,color:elements[h.element][1],hurt:-999}
+  return {...h,i,max:h.hp,energy:h.bb,reserved:0,x,y,color:elements[h.element][1],hurt:-999}
  });
  closeBox();enterWave()
 }
@@ -1569,29 +1621,29 @@ function showBanner(text,color,duration=830,face=null){banner={text,color,at:clo
 function guard(i){
  const h=party[i];if(!canAct()||h.used||!h.hp)return;
  h.guarding=true;h.used=true;
- const gained=Math.min(DATA.guardBC,2*DATA.bbCost-h.energy);
- h.energy+=gained;
+ const gained=Math.min(DATA.guardBC,maxGauge-h.energy);
+ addGauge(h,gained);
  floating(gained?'+'+gained+' BC':'GUARD',h.x,h.y-63,'#94f6ff',19);
  sfx('guard',h.x);
  update();checkEnd()
 }
 function attack(i,rank=0){
  const h=party[i];if(!canAct()||h.used||!h.hp)return;
- const cost=rank*DATA.bbCost;
- if(h.energy<cost){
-  showBanner((rank===2?'SBB':'BB')+'  '+h.energy+' / '+cost+'%','#ffdf76',820);
+ const cost=rank*DATA.bbCost,passive=isPassive(h,rank);
+ if(passive||h.energy<cost){
+  showBanner(comboNames[rank]+'  '+(passive?'PASSIVE':h.energy+' / '+cost+'%'),'#ffdf76',820);
   sfx('deny');return
  }
  h.used=true;
  sfx('action',h.x,.58);
  const {times,linked}=approachPlan(h,rank),batch=party.some(member=>member.move);
  if(rank){
-  h.energy-=cost;stats.bursts++;
+  h.energy-=cost;if(h.reserved===rank)h.reserved=0;stats.bursts++;
   sfx('cast',h.x);
   schedule(times[0]-360,()=>{
    if(!h.move.target.hp)return;
-   showBanner((rank===2?'SBB • ':'BB • ')+(rank===2?secondSkill(h):h.skill),h.color,rank===2?930:680,galleryIndex(h));
-   if(rank===2)sfx(['dragon','splash','bow','thunder','void','revive','void','bow','knight'][h.art],h.x,.54)
+   showBanner(comboNames[rank]+' • '+comboTitle(h,rank),rank===3?'#b04dff':h.color,[0,680,930,1130][rank],galleryIndex(h));
+   if(rank>1)sfx(['dragon','splash','bow','thunder','void','revive','void','bow','knight'][h.art],h.x,.54)
   });
  }
  const strikes=strikePlan(h,times);
@@ -1616,7 +1668,8 @@ function queueAuto(delay){
   if(plan!==autoPlan||!auto||!canAct())return;
   const [h]=available().sort((a,b)=>elementMultiplier(b.element,boss.element)-elementMultiplier(a.element,boss.element));
   if(!h)return;
-  const rank=boss.hp<=h.atk*h.hits*elementMultiplier(h.element,boss.element)?0:Math.floor(h.energy/DATA.bbCost);
+  // A reservation makes Auto save the gauge for that combo.
+  const rank=h.reserved?reservedRank(h):boss.hp<=h.atk*h.hits*elementMultiplier(h.element,boss.element)?0:comboRank(h);
   attack(h.i,rank);
   if(h.move&&available().length)schedule(autoTapMs,tap)
  }
@@ -1631,7 +1684,7 @@ function registerImpact(hero,target){
 function hit(h,rank,strike,batch){
  const target=h.move.target;
  const spark=registerImpact(h,target);
- const base=Math.round(h.atk*rand(.94,1.06)*[1,1.31,1.63][rank]);
+ const base=Math.round(h.atk*rand(.94,1.06)*[1,1.31,1.63,1.95][rank]);
  const mult=elementMultiplier(h.element,target.element);
  const damage=Math.round(base*mult*(spark?DATA.sparkMultiplier:1)*(target.iceArmor ? .75:1));
  stats.damage+=Math.min(target.hp,damage);stats.hits++;if(spark)stats.sparks++;
@@ -1646,8 +1699,8 @@ function hit(h,rank,strike,batch){
  const {x,y}=strike;
  if(rank&&(!target.hp||clock-h.move.at>=h.move.last-.1)&&!h.move.finished){
   h.move.finished=true;
-  fx.push({type:'finish',x,y,id:h.art,rank,element:h.element,color:h.color,at:clock,life:rank===2?810:570});
-  sfx((h.element==='thunder'?'wind':h.element==='light'?'holy':h.element)+(rank===2?'SBB':'BB'),x,.89);
+  fx.push({type:'finish',x,y,id:h.art,rank,element:h.element,color:h.color,at:clock,life:[0,570,810,980][rank]});
+  sfx((h.element==='thunder'?'wind':h.element==='light'?'holy':h.element)+(rank>1?'SBB':'BB'),x,.89);
  }
  impact(x,y,h.color,rank,spark,batch);
  sfx(['steel','splash','pierce','thunder','shade','steel','shade','pierce','steel'][h.art],x,batch ? 0.34:.62);
@@ -1672,7 +1725,7 @@ function hit(h,rank,strike,batch){
  }else if(target===boss)updateBoss()
 }
 function dropCrystal(x,y,heart){
- const targets=living().filter(p=>heart?p.hp<p.max:p.energy<DATA.bbCost*2);
+ const targets=living().filter(p=>heart?p.hp<p.max:p.energy<maxGauge);
  if(!targets.length)return;
  const dest=pick(targets);
  const c={x,y,dest,heart,at:clock,duration:rand(610,830),cx:Math.max(24,x+rand(-65,65)),cy:Math.min(418,y+rand(18,62))};
@@ -1681,7 +1734,7 @@ function dropCrystal(x,y,heart){
   flight.splice(flight.indexOf(c),1);
   if(!dest.hp){update();checkEnd();return}
   if(heart)heal(dest,DATA.hc);
-  else dest.energy=Math.min(2*DATA.bbCost,dest.energy+DATA.bc)
+  else addGauge(dest,DATA.bc)
   sfx(heart?'heart':'crystal',dest.x,.21);
    dest.glow=clock;dest.pink=heart;
   const cancelItem=selectedItem>=0&&!party.some(h=>itemAccepts(selectedItem,h));
@@ -1766,7 +1819,7 @@ function bossSkill(enemy,target,damage){
   case 5: { // Abyssal Grip
    const drain=Math.min(target.energy,25);
    target.energy-=drain;
-   if(drain)floating('−'+drain+' BB',target.x,target.y-91,'#89e4ff',18);
+   if(drain)floating('−'+drain+'% เกจ',target.x,target.y-91,'#89e4ff',18);
    break
   }
  }
@@ -1834,7 +1887,7 @@ function finish(win){
  if(next)actions.unshift(['ด่านถัดไป · '+questEnergy(stageId()+1)+' Energy ›',nextStage,'startFight']);
  const gains=[['EXP',cleared*rules.expPerKill,'<i class="expBadge">EXP</i>'],['Gold',stats.gold,currencyIcon('gold')],
   ['Exp Orbs',cleared*rules.orbsPerKill,currencyIcon('expOrbs')],...(win?[['Token',rules.winTokens,currencyIcon('gems')]]:[])];
- const totals=[['ศัตรู',cleared+' / '+battleWaves.flat().length],['เทิร์น',turn],['ดาเมจ',fmt(stats.damage)],['คอมโบ',stats.best],['Spark',stats.sparks],['BB',stats.bursts]];
+ const totals=[['ศัตรู',cleared+' / '+battleWaves.flat().length],['เทิร์น',turn],['ดาเมจ',fmt(stats.damage)],['คอมโบ',stats.best],['Spark',stats.sparks],['C1–UC',stats.bursts]];
  openBox(win?'VICTORY':'DEFEAT','<div class="result"><b>'+stageCode()+' · '+battleTitle()+'</b>'+
   (levelUp?'<div class="levelUp"><b>LEVEL UP</b><span>Lv. '+oldLevel+' → '+playerLevel()+'</span><span>Energy '+maxEnergy()+' / '+maxEnergy()+'</span></div>':'')+
   (drops?dropTiles(drops):'')+
@@ -1866,10 +1919,11 @@ function menu(){
 }
 function guide(){
  openBox('BATTLE GUIDE',
-  row('แตะการ์ด','โจมตีปกติ')+row('กดค้างแล้วปล่อย','ใช้ท่าสูงสุดที่พร้อม')+row('→ ปัดขวา','BB ใช้เกจ 100%')+row('↑ ปัดขึ้น','SBB ใช้เกจ 200%')+row('↓ ปัดลง','Guard ลดดาเมจ 50%  +15 BC')+
+  row('แตะการ์ด','โจมตีปกติ')+row('กดค้างแล้วปล่อย','ใช้ท่าสูงสุดที่พร้อม')+row('→ ปัดขวา','C1 ใช้เกจ 100%')+row('↑ ปัดขึ้น','C2 ใช้เกจ 200%')+row('↓ ปัดลง','Guard ลดดาเมจ 50%  +15 BC')+
+  '<p><strong>C1 C2 UC</strong> กดปุ่มบนการ์ดเพื่อจองท่าไว้ก่อนได้ แม้เป็นตาของศัตรูหรือเกจยังไม่พอ แล้วแตะการ์ดเพื่อใช้ หลอดเหลือง C1 100% ฟ้า C2 200% ม่วง UC 300% ถ้าเกจไม่พอจะโจมตีปกติและจองต่อ กดซ้ำเพื่อยกเลิก ปุ่มสีเทาคือ Passive</p>'+
   '<p>แตะศัตรูเพื่อเลือกเป้าให้คำสั่งถัดไป ฮีโร่แต่ละคนออกท่าได้ครั้งเดียวต่อเทิร์น แตะหลายใบต่อกันได้ทันที จากนั้นศัตรูที่รอดจะโจมตีสวน ทุก 3 เทิร์น บอสใช้ <strong>OVERDRIVE</strong> โจมตีทั้งทีม</p>'+
   '<p><strong>SPARK!</strong> แตะการ์ดใบต่อไประหว่างแถบสีทองยังขึ้นอยู่ ฮีโร่จะโจมตีเป้าเดียวกันให้ทันฮิตแรกหรือฮิตถัดไป เมื่อฮีโร่ต่างคนโจมตีศัตรูตัวเดียวกันห่างกันไม่เกิน '+DATA.sparkMs+' มิลลิวินาที ฮิตที่ตามมาจะแรงขึ้น ×'+DATA.sparkMultiplier+' ดูจังหวะฮิตได้ใน Units</p>'+
-  '<p><strong>Auto</strong> ส่งฮีโร่เป็นคู่ ให้คนที่ชนะธาตุออกก่อน และเก็บเกจไว้ถ้าท่าปกติน่าจะปิดงานได้ กดซ้ำเพื่อหยุดสั่งคนถัดไป<br>คริสตัลฟ้าเติมเกจ '+DATA.bc+'% คริสตัลชมพูฟื้น '+DATA.hc+' HP<br>แตะไอเทมแล้วเลือกการ์ด ใช้ได้โดยไม่เสียเทิร์น แตะไอเทมเดิมเพื่อยกเลิก<br>แตะหีบหลังสู้เพื่อรับทองเพิ่ม Auto เปิดหีบให้เอง</p>'+
+  '<p><strong>Auto</strong> ส่งฮีโร่เป็นคู่ ให้คนที่ชนะธาตุออกก่อน และเก็บเกจไว้ถ้าท่าปกติน่าจะปิดงานได้ ตัวที่จองท่าไว้จะเก็บเกจจนใช้ท่านั้นได้ กดซ้ำเพื่อหยุดสั่งคนถัดไป<br>คริสตัลฟ้าเติมเกจ '+DATA.bc+'% คริสตัลชมพูฟื้น '+DATA.hc+' HP<br>แตะไอเทมแล้วเลือกการ์ด ใช้ได้โดยไม่เสียเทิร์น แตะไอเทมเดิมเพื่อยกเลิก<br>แตะหีบหลังสู้เพื่อรับทองเพิ่ม Auto เปิดหีบให้เอง</p>'+
   '<p>คีย์บอร์ด 1–6 โจมตี • Shift + เลข ใช้ท่าที่พร้อม<br>Alt + เลข ตั้งรับ • Esc เมนู</p>',
   [['ตารางแพ้ชนะธาตุ',()=>matrixGuide(guide)],...(phase==='home'?[['กลับ',closeBox]]:[['กลับ',menu],['สู้ต่อ',closeBox]])])
 }
@@ -1886,14 +1940,14 @@ function matrixGuide(back=closeBox){
 const itemEffects={
  heal:{label:'ฟื้น HP หนึ่งคน',sound:'potion',summary:n=>n+'% × REC/100',detail:n=>'ฟื้น HP '+n+'% × REC/100',
   accept:h=>h.hp>0&&h.hp<h.max,use:(h,n)=>heal(h,Math.round(h.max*n/100))},
- charge:{label:'เติมเกจ BB หนึ่งคน',sound:'elixir',summary:n=>'BB +'+n+'%',detail:n=>'เติม BB '+n+'% ให้หนึ่งคน',
-  accept:h=>h.hp>0&&h.energy<2*DATA.bbCost,use:(h,n)=>{h.energy=Math.min(h.energy+n,DATA.bbCost*2)}},
+ charge:{label:'เติมเกจคอมโบหนึ่งคน',sound:'elixir',summary:n=>'เกจ +'+n+'%',detail:n=>'เติมเกจคอมโบ '+n+'% ให้หนึ่งคน',
+  accept:h=>h.hp>0&&h.energy<maxGauge,use:addGauge},
  revive:{label:'ชุบชีวิตหนึ่งคน',sound:'revive',summary:()=>'REVIVE',detail:n=>'ชุบชีวิต HP '+n+'% × REC/100',
   accept:h=>!h.hp,use:(h,n)=>{heal(h,Math.round(h.max*n/100),true);h.used=false}},
  healAll:{label:'ฟื้น HP ทั้งทีม',sound:'potion',summary:n=>'ทั้งทีม '+n+'%',detail:n=>'ฟื้น HP ทั้งทีม '+n+'% × REC/100',
   accept:h=>h.hp>0&&living().some(m=>m.hp<m.max),use:(h,n)=>living().forEach(m=>heal(m,Math.round(m.max*n/100)))},
- chargeAll:{label:'เติมเกจ BB ทั้งทีม',sound:'elixir',summary:n=>'ทีม BB +'+n+'%',detail:n=>'เติม BB '+n+'% ให้ทั้งทีม',
-  accept:h=>h.hp>0&&living().some(m=>m.energy<2*DATA.bbCost),use:(h,n)=>living().forEach(m=>{m.energy=Math.min(m.energy+n,DATA.bbCost*2)})}
+ chargeAll:{label:'เติมเกจคอมโบทั้งทีม',sound:'elixir',summary:n=>'เกจทีม +'+n+'%',detail:n=>'เติมเกจคอมโบ '+n+'% ให้ทั้งทีม',
+  accept:h=>h.hp>0&&living().some(m=>m.energy<maxGauge),use:(h,n)=>living().forEach(m=>addGauge(m,n))}
 };
 const supplies=[
  {id:'potion',name:'Potion',amount:3,effect:'heal',power:60,glow:'#b92b51',ink:'#ffb6c3'},
@@ -1985,7 +2039,7 @@ document.addEventListener('keydown',e=>{
   if(!party[i])return;
   if(selectedItem>=0)applyItem(i);
   else if(e.altKey)guard(i);
-  else attack(i,e.shiftKey?Math.floor(party[i].energy/DATA.bbCost):0)
+  else attack(i,(e.shiftKey?comboRank:reservedRank)(party[i]))
  }
 });
 function floating(text,x,y,color,size,mult=1){
@@ -2056,13 +2110,13 @@ function crescent(x,y,r,a,len,width,c){
  ctx.fillStyle=c;ctx.fill();ctx.restore()
 }
 function stageBurst(h){
- const m=h.move,delay=m.strikes[0].ms-360,t=clock-m.at-delay,last=m.last-delay,ultra=m.rank===2,s=styles[h.art];
+ const m=h.move,delay=m.strikes[0].ms-360,t=clock-m.at-delay,last=m.last-delay,ultra=m.rank>1,uc=m.rank===3,s=styles[h.art];
  const fade=smooth(t/180)*(1-smooth((t-last)/270));
  const charge=smooth(t/275),spin=t*.001;
  const target=m.strikes.at(-1),x=target.x,y=target.y;
  ctx.save();
  const bg=ctx.createLinearGradient(0,100,540,330);
- bg.addColorStop(0,'#07041d');bg.addColorStop(.47,'#100b26');bg.addColorStop(1,ultra?'#0b0922':'#160f31');
+ bg.addColorStop(0,'#07041d');bg.addColorStop(.47,'#100b26');bg.addColorStop(1,uc?'#3a0a63':ultra?'#0b0922':'#160f31');
  ctx.globalAlpha=fade*(ultra ? 0.91:.60);ctx.fillStyle=bg;ctx.fillRect(0,60,540,390);
  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.29*fade;
  glow(365,270,202,s.c);
@@ -2072,6 +2126,7 @@ function stageBurst(h){
  }
  ctx.globalAlpha=fade*.56;
  seal(384,264,charge*(ultra?158:107)+8,spin*.45,s.c);
+ if(uc){seal(384,264,charge*196+8,-spin*.6,'#c779ff');glow(x,y,150*charge,'#8a28ee')}
  ctx.globalAlpha=fade*.32;
  seal(x,y,64+charge*16,-spin*.86,s.hi);
  if(ultra){
@@ -2121,8 +2176,8 @@ function fork(x,y,tx,ty,key,c){
  }
 }
 function finisher(e,t){
- const s=styles[e.id],c=s.c,hi=s.hi,superCast=e.rank===2;
- const u=1-(1-t)**3,fade=1-smooth((t-.46)/.54),size=superCast?1.21:.92;
+ const s=styles[e.id],c=s.c,hi=s.hi,superCast=e.rank>1;
+ const u=1-(1-t)**3,fade=1-smooth((t-.46)/.54),size=[0,.92,1.21,1.48][e.rank];
  ctx.save();ctx.translate(e.x,e.y);ctx.scale(size,size);
  ctx.globalAlpha=fade;ctx.globalCompositeOperation='lighter';
  ctx.lineCap='round';ctx.lineJoin='round';
@@ -2654,7 +2709,7 @@ function animate(h,p,time){
  const wave=Math.sin(Math.PI*clamp(local/duration));
  const final=rank?smooth((local-duration+330)/235)*(1-smooth((local-duration+95)/105)):0;
  const kick=p.power,cycle=m?Math.sin((local-100)*.012):0;
- const idle=1-focus,boost=rank===2?1.45:1;
+ const idle=1-focus,boost=rank>1?1.45:1;
  let hip=6*b,sink=5+6*a,nod=.042*b,back=.11*a,bend=.14*b,twist=.02*a;
  let front=0,heel=0,step=0;
  // Foot placement, counter-arm and head tracking differ even between basic attacks.
@@ -2702,7 +2757,7 @@ function animate(h,p,time){
  }
  // Extra six-hit choreography. The final long beat has its own anticipation
  // and recovery rather than accelerating the same swing indefinitely.
- if(rank===2){
+ if(rank>1){
   const build=smooth(local/122)*(1-smooth((local-125)/140));
   const end=local-duration,follow=smooth((end+70)/90)*(1-smooth((end-18)/163));
   const launch=Math.sin(Math.PI*clamp((end+355)/340));
@@ -2743,7 +2798,7 @@ function animate(h,p,time){
  const scarf=rank*charge+push+kick*.48+final;
  p.handY+=sink/6;p.handX+=hip/6;
  if(i===1||i===4)p.handX-=4*idle+7*charge;
- p.size*=1+focus*(rank===2 ? 0.21:rank ? 0.115:.025);
+ p.size*=1+focus*[.025,.115,.21,.27][rank];
  p.air=air;p.plant=p.plant||0;
  p.hip=hip;p.sink=sink;p.twist=twist+.08*recoil;p.nod=nod+.06*charge+.09*recoil;
  p.back=back-.36*push;p.bend=bend+.26*push;
@@ -2755,7 +2810,7 @@ function animate(h,p,time){
  p.brace=m?smooth((age-5)/112)*(1-smooth((local-duration)/170)):0;
  // Limit skill height without pushing a grounded attacker below the floor.
  if(rank&&melee){
-  const low=242+16*rank;
+  const low=242+16*Math.min(rank,2);
   p.lift-=Math.max(0,p.lift-Math.max(40,p.y-low))*focus
  }
  p.focus=focus;p.charge=charge;p.final=final;p.attack=attack;
@@ -2765,7 +2820,7 @@ function animate(h,p,time){
 function drawHero(h){
  const p=pose(h),{x,y,lift,angle,size,handX,handY,rot,power,draw,breath}=p;
  shadow(x,y-4,54*size);
- if(h.move?.rank)sigil(x,y-6,h.color,h.move.rank===2?1.23:.92,clock*.004);
+ if(h.move?.rank)sigil(x,y-6,h.color,[0,.92,1.23,1.5][h.move.rank],clock*.004);
  if(!h.hp){
   ctx.save();ctx.globalAlpha=.65;ellipse(x,y-15,27,9,'#17132a');textAt('K.O.',x,y-11,15,'#ccc');ctx.restore();return
  }
@@ -3066,7 +3121,7 @@ function drawOverlay(){
    ctx.fillStyle=grad;ctx.fillRect(0,-34,510,68);
    ctx.save();ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(212,-34);ctx.lineTo(158,34);ctx.lineTo(0,34);ctx.clip();
    ctx.drawImage(images.faces[banner.face],-24+p*20,-117,271,271);ctx.restore();
-   if(banner.text.startsWith('SBB')){
+   if(/^(C2|UC) •/.test(banner.text)){
     for(let n=0;n<3;n++)path([[166+n*8,33],[218+n*8,-33]],n===1?'#fff7cf':banner.color,3);
     path([[216,-26],[482,-26],[514,-31]],'#ffe6a7');
     path([[175,25],[415,25],[455,30]],'#ffe6a7')
@@ -3182,6 +3237,7 @@ const unitArt=(h,source=ART.stances)=>{
  if(source===ART.faces)return galleryFaces[index];
  return source===ART.spirits?strikeUrls[index]:poseUrls[index]
 };
+const ultimateSkill=h=>h.ultimate??'Final '+h.skill;
 const secondSkill=h=>h.second??(h.mob==null?styles[h.art].ultimate:h.skill+' Rush');
 function starLine(h){
  const n=h.stars;
@@ -3984,8 +4040,7 @@ function unitShelf(mode,first=null,scroll=0,options={},firstBack=null){
   inspectUnit(mode,h,first,back)
  })
 }
-// Preview names only. Combat currently supports two charge levels.
-const ultimatePreview={kael:'Solar Cataclysm',mira:'Abyssal Throne',sylvan:'Elderwood Wrath',leon:'Tempest Sovereign',nyx:'Eternal Eclipse',aria:'Heaven’s Verdict',lune:'Thousand Lanterns',veyra:'Nightshade Bloom',bram:'Worldsplitter'};
+const ultimateNames={kael:'Solar Cataclysm',mira:'Abyssal Throne',sylvan:'Elderwood Wrath',leon:'Tempest Sovereign',nyx:'Eternal Eclipse',aria:'Heaven’s Verdict',lune:'Thousand Lanterns',veyra:'Nightshade Bloom',bram:'Worldsplitter'};
 // Preserve the original 9 heroes, 20 monsters and 27 recruits (001–056).
 function unitNumber(h){
  if(h.mob!=null)return DATA.party.length+h.mob+1+(h.mob>=20?recruits.length:0);
@@ -3995,7 +4050,7 @@ function unitNumber(h){
 function viewUnit(h){
  const [element,glow,shade]=elements[h.element];
  const talent=(title,name,detail,color)=>`<div class="talent"><div class="skillLine"><b style="--tag:${color}">${title}</b>${name}</div><p>${detail}</p></div>`;
- const burst=(frames,rank)=>`โจมตี ${frames.length} ครั้ง · ใช้เกจ BB ${rank*DATA.bbCost}%`;
+ const burst=(frames,rank)=>isPassive(h,rank)?'Passive · กดใช้ในสนามไม่ได้':`โจมตี ${frames.length} ครั้ง · ใช้เกจคอมโบ ${rank*DATA.bbCost}%`;
  return `<article class="folio" style="--glow:${glow};--shade:${shade}">
  <div class="folioTop"><button id="metaBack" class="control">‹ กลับ</button>${orb(h.element)}<div><small>UNIT No. ${String(unitNumber(h)).padStart(3,'0')}${h.title?' · ติดเชื้อ':''}</small><strong class="${h.mob!=null?'mobName':''}">${h.name}</strong></div>
  <aside>${starLine(h)}<small>${h.uid===null?'ยังไม่มี · ':''}${tierName(h.stars)}</small></aside></div>
@@ -4006,9 +4061,9 @@ function viewUnit(h){
  ${['hp','atk','def','rec'].map(k=>`<div>${k.toUpperCase()} <b>${fmt(h[k])}</b></div>`).join('')}</div></div>
  <div class="talents">
  ${talent('Leader Skill',element+' · ATK +30%','เมื่อเป็นหัวหน้าทีม เพิ่ม ATK ให้สมาชิกธาตุเดียวกัน 30%','#af3917')}
- ${talent('First Skill',h.skill,burst(h.bbFrames,1),'#1459b8')}
- ${talent('Second Skill',secondSkill(h),burst(h.sbbFrames,2),'#7135ad')}
- ${talent('Ultimate Skill',ultimatePreview[h.hero]||'—','ยังไม่เปิดใช้งานในการต่อสู้','#ae7113')}
+ ${talent('First Skill · C1',h.skill,burst(h.bbFrames,1),'#1459b8')}
+ ${talent('Second Skill · C2',secondSkill(h),burst(h.sbbFrames,2),'#7135ad')}
+ ${talent('Ultimate · UC',ultimateSkill(h),burst(h.ucFrames,3),'#8a28c9')}
  </div></article>`
 }
 function inspectUnit(mode,h,first,back){
@@ -4506,7 +4561,7 @@ const choice=list=>({kind:'choice',ok:v=>typeof v==='string'&&list().includes(v)
 const isImage=v=>typeof v==='string'&&/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(v);
 const image={kind:'image',ok:isImage};
 const configFields={
- units:{name:words(14),element:choice(()=>Object.keys(elements)),hp:whole(1,99999),atk:whole(1,9999),bb:whole(0,200),skill:words(24),second:words(24),summon:{kind:'flag',ok:v=>typeof v==='boolean'}},
+ units:{name:words(14),element:choice(()=>Object.keys(elements)),hp:whole(1,99999),atk:whole(1,9999),bb:whole(0,300),skill:words(24),second:words(24),ultimate:words(24),...Object.fromEntries(passiveKeys.slice(1).map(key=>[key,{kind:'flag',ok:v=>typeof v==='boolean'}])),summon:{kind:'flag',ok:v=>typeof v==='boolean'}},
  items:{name:words(12),amount:whole(0,99),power:whole(1,200),effect:choice(()=>Object.keys(itemEffects)),hue:whole(0,360),image},
  bosses:{name:words(20),element:choice(()=>Object.keys(elements)),hp:whole(1,9999999),atk:whole(1,99999),targets:whole(1,6),skill:words(24)},
  stages:{name:words(20),pool:{kind:'pool',ok:v=>Array.isArray(v)&&v.length>0&&new Set(v).size===v.length&&v.every(id=>typeof id==='string')}},
@@ -4517,6 +4572,11 @@ const configFields={
   summonPrice:whole(0,9999),hirePrice:whole(0,999999),dailyGold:whole(1,999999),dailyOrbs:whole(1,999999),dailyTokens:whole(1,9999),
   dungeonEnergy1:whole(1,999),dungeonEnergy2:whole(1,999),dungeonEnergy3:whole(1,999),dungeonEnergy4:whole(1,999),dungeonExtra:whole(0,99)}
 };
+// UC adds three closing hits to C2. No built-in unit has a passive combo yet.
+for(const [id,h] of Object.entries(DATA.heroes)){
+ const last=h.sbbFrames.at(-1);
+ Object.assign(h,{ultimate:ultimateNames[id]??'Final '+h.skill,ucFrames:[...h.sbbFrames,last+105,last+210,last+360],c1Passive:false,c2Passive:false,ucPassive:false})
+}
 const byId=list=>Object.fromEntries(list.map((entry,i)=>[entry.id??String(i),entry]));
 // Built-in values as the back office shows them, taken before any change is applied.
 const configDefaults=Object.fromEntries(Object.entries({
@@ -4544,6 +4604,7 @@ function validFields(section,entry){
 }
 function addUnit(id,unit){
  const values=validFields('units',unit),art=unit.art||{},monster=unit.add==='monster';
+ values.ultimate??='Final '+values.skill;
  if(['name','element','hp','atk','bb','skill','second'].some(key=>values[key]==null)||!isImage(art.stand)||!isImage(art.lobby)||(!monster&&!isImage(art.face)))return;
  if(monster){
   const startStars=unit.startStars===2?2:1;delete values.summon;
