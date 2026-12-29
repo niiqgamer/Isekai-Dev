@@ -775,6 +775,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 <link rel="stylesheet" href="dungeons.css">
 <link rel="stylesheet" href="daily.css">
 <link rel="stylesheet" href="ultimate.css">
+<link rel="stylesheet" href="levelup.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
@@ -899,6 +900,7 @@ header .control{height:41px;width:55px;border-radius:8px}
 <script src="dungeons.js"></script>
 <script src="daily.js"></script>
 <script src="ultimate.js"></script>
+<script src="levelup.js"></script>
 <script src="game-config.js"></script>
 <script>
 "use strict";
@@ -1252,11 +1254,13 @@ function startTurn(){
 
 // Economy values the back office can change.
 const rules={maxEnergy:50,energyPerLevel:5,energyMinutes:3,orbsPerKill:100,expPerKill:10,goldPerKill:100,winTokens:1,summonPrice:5,hirePrice:1000,dailyGold:1000,dailyOrbs:1000,dailyTokens:5,
- dungeonEnergy1:5,dungeonEnergy2:10,dungeonEnergy3:15,dungeonEnergy4:20,dungeonExtra:1};
+ dungeonEnergy1:5,dungeonEnergy2:10,dungeonEnergy3:15,dungeonEnergy4:20,dungeonExtra:1,
+ expMan1:10000,expMan2:50000,expMan3:100000,expMan4:500000,surpriseX15:15,surpriseX2:2};
 const energyInterval=()=>rules.energyMinutes*60000;
-// Going from level n to n+1 takes n*100 EXP, so level n starts at 50*n*(n-1) total EXP.
+// Units and the player share one curve. Going from level n to n+1 takes n*100 EXP, so level n starts at 50*n*(n-1) total EXP.
 const levelStart=n=>50*n*(n-1);
-const playerLevel=()=>Math.floor((1+Math.sqrt(1+profile.xp*2/25))/2);
+const levelAt=total=>Math.floor((1+Math.sqrt(1+total*2/25))/2);
+const playerLevel=()=>levelAt(profile.xp);
 // rules.maxEnergy is the cap at player level 1.
 const maxEnergy=()=>rules.maxEnergy+(playerLevel()-1)*rules.energyPerLevel;
 // An uncleared stage costs 1. Farming a cleared one costs (stage+8)/3 rounded up, where stage is the number
@@ -3275,6 +3279,8 @@ function loadTeam(){
   // Older saves allowed Lv.31–50 on a three-star hero.
   if(heroIds.includes(u.hero)&&u.stars===3&&u.level>30)u.stars=4;
   if(tiers[u.stars])u.level=Math.min(u.level,levelLimit(u));
+  // EXP already earned towards the next level.
+  if(!Number.isInteger(u.exp)||u.exp<=0||u.exp>=u.level*100||(tiers[u.stars]&&u.level===levelLimit(u)))delete u.exp;
   delete u.baseStars;
   // Keep a unit the back office removed, but park it until its data returns.
   if(typeof u.hero==='string'&&!Object.hasOwn(DATA.heroes,u.hero)){if(!u.spent)u.lost=u.spent=true}
@@ -4044,7 +4050,7 @@ function unitShelf(mode,first=null,scroll=0,options={},firstBack=null){
  if(sort)list.sort((a,b)=>options.direction*(sort.value(a)-sort.value(b)));
  if(!mode)for(const hero of legendaryIds)if(!list.some(h=>h.hero===hero))
   list.push(unitStats(null,null,{hero,level:1,type:'Balance',stars:DATA.heroes[hero].startStars??3}));
- const note=['',adding?'เลือกสมาชิกใหม่เข้าทีม':'เลือกแทนช่อง '+(focusSlot+1)+' · เลือกสมาชิกในทีมเพื่อสลับช่อง','เลือกยูนิตเพื่อเพิ่มเลเวล · เลเวลสูงสุดขึ้นกับดาว','เลือกยูนิตเพื่อเพิ่มดาว · ☆ คือดาวที่ยังเพิ่มได้',
+ const note=['',adding?'เลือกสมาชิกใหม่เข้าทีม':'เลือกแทนช่อง '+(focusSlot+1)+' · เลือกสมาชิกในทีมเพื่อสลับช่อง','เลือกยูนิตที่จะรับ EXP · เลเวลสูงสุดขึ้นกับดาว','เลือกยูนิตเพื่อเพิ่มดาว · ☆ คือดาวที่ยังเพิ่มได้',
   first===null?'เลือกใบแรกจากยูนิตที่ไม่ได้อยู่ในทีม 1–5':'ใบแรก '+identity(unitStats(first))+'<br>เลือกใบที่สอง'][mode];
  unitPage(unitMenus[mode],sortBar(options)+(mode?`<div class="unitPanel">${note}${mode===1&&!adding?`<button class="control" id="captain" ${leadSlot===focusSlot?'disabled':''}>ตั้งช่อง ${focusSlot+1} เป็น Leader</button>`:''}</div>`:'')+`<div class="unitGrid">${list.map(h=>{
   const missing=h.uid===null,slot=draft.indexOf(h.uid);
@@ -4095,7 +4101,7 @@ function viewUnit(h){
  <div class="showcase ${h.material&&facesRight(h)?'face-right':''}"><img class="echo" alt="" src="${unitArt(h,ART.spirits)}"><img class="heroArt" alt="${h.title||h.name}" src="${unitArt(h)}">
  <div class="readings"><button class="traits" id="genes" aria-label="Type ${h.type} · Genetic & Stats" aria-haspopup="dialog">TYPE <b>${h.type}</b></button>
  <div>Lv. <b>${h.level} / ${levelLimit(h)}</b></div>
- <div class="fee"><meter min="0" max="${levelLimit(h)}" value="${h.level}" aria-label="ระดับ"></meter>${h.level>=levelLimit(h)?'เลเวลสูงสุด':'Next Lv.<b>'+fmt(h.level*100)+' Exp Orbs</b>'}</div>
+ <div class="fee"><meter min="0" max="${levelLimit(h)}" value="${h.level}" aria-label="ระดับ"></meter>${h.level>=levelLimit(h)?'เลเวลสูงสุด':'Next Lv.<b>'+fmt(h.level*100-(h.exp??0))+' EXP</b>'}</div>
  ${['hp','atk','def','rec'].map(k=>`<div>${k.toUpperCase()} <b>${fmt(h[k])}</b></div>`).join('')}</div></div>
  <div class="talents">
  ${talent('Leader Skill',element+' · ATK +30%','เมื่อเป็นหัวหน้าทีม เพิ่ม ATK ให้สมาชิกธาตุเดียวกัน 30%','#af3917')}
@@ -4105,8 +4111,8 @@ function viewUnit(h){
  </div></article>`
 }
 function inspectUnit(mode,h,first,back){
- const id=h.uid,collection=profile.collection.slice();
- const currency=mode===2?'expOrbs':'gold',label=mode===2?'Exp Orbs':'Gold',balance=profile[currency];
+ if(mode===2)return levelUpPage(h.uid,back);
+ const id=h.uid,collection=profile.collection.slice(),balance=profile.gold;
  let cost=0,next,desc='',action='',locked=false;
  if(mode===4){
   const a=unitStats(first);
@@ -4119,15 +4125,14 @@ function inspectUnit(mode,h,first,back){
   desc='ใช้ทั้งสองใบถาวร · ได้ฮีโร่ 3★ Lv.1<br>'+identity(a)+'<br>'+identity(h)+'<br>▼ ได้รับใบใหม่ ▼';
   action='ยืนยันรวมร่าง'
  }else if(mode){
-  const level=mode===2;
-  locked=level?h.level>=levelLimit(h):h.stars>=maxStars(h);
-  cost=level?h.level*100:tiers[h.stars].cost;
+  locked=h.stars>=maxStars(h);
+  cost=tiers[h.stars].cost;
   if(!locked){
-   collection[id]={...collection[id],...(level?{level:h.level+1}:{stars:h.stars+1})};
+   collection[id]={...collection[id],stars:h.stars+1};
    next=unitStats(id,null,collection[id])
   }
-  action=locked?(level?'เลเวลสูงสุด · Lv.'+levelLimit(h):'ดาวสูงสุด · '+maxStars(h)+'★'):(level?'เพิ่มเป็น Lv.'+next.level:'เพิ่มเป็น '+tiers[next.stars].code+' '+next.stars+'★')+' · '+fmt(cost)+' '+label;
-  desc='มี '+fmt(balance)+' '+label+(!locked&&cost>balance?' · '+label+' ไม่พอ':'')
+  action=locked?'ดาวสูงสุด · '+maxStars(h)+'★':'เพิ่มเป็น '+tiers[next.stars].code+' '+next.stars+'★ · '+fmt(cost)+' Gold';
+  desc='มี '+fmt(balance)+' Gold'+(!locked&&cost>balance?' · Gold ไม่พอ':'')
  }
  const v=mode===4?next:h;
  if(!mode){
@@ -4144,7 +4149,7 @@ function inspectUnit(mode,h,first,back){
  if(!mode)$('#genes').onclick=()=>openBox('Genetic & Stats',Object.entries(types).map(([k,t])=>row(k===h.type?'◆ '+k:k,t.info)).join('')+
  '<p>HP · Health Points — พลังชีวิตสูงสุด เมื่อเหลือ 0 จะออกท่าและรับบัฟไม่ได้จนกว่าจะ Revive</p><p>ATK · Attack — พลังโจมตีพื้นฐานทุกท่า</p><p>DEF · Defense — ลดความเสียหาย ยกเว้น Fixed Damage และ Ignore DEF</p><p>REC · Recovery — ประสิทธิภาพการฟื้นฟู HP</p>',[['กลับ',closeBox]]);
  else $('#applyUnit').onclick=()=>{
-  if(locked||cost>balance||!storeChanges({collection,[currency]:balance-cost}))return;
+  if(locked||cost>balance||!storeChanges({collection,gold:balance-cost}))return;
   updateLineup();refreshProfile();sfx('exp');
   inspectUnit(mode===4?0:mode,next,null,mode===4?unitsHome:back);
   $('#metaNotice').textContent='สำเร็จ · '+identity(next);
@@ -4608,7 +4613,8 @@ const configFields={
  tiers:{power:decimal(.1,10),cost:whole(0,9999999)},
  rules:{maxEnergy:whole(1,999),energyPerLevel:whole(0,99),energyMinutes:whole(1,1440),orbsPerKill:whole(0,99999),expPerKill:whole(0,9999),goldPerKill:whole(0,99999),winTokens:whole(0,999),
   summonPrice:whole(0,9999),hirePrice:whole(0,999999),dailyGold:whole(1,999999),dailyOrbs:whole(1,999999),dailyTokens:whole(1,9999),
-  dungeonEnergy1:whole(1,999),dungeonEnergy2:whole(1,999),dungeonEnergy3:whole(1,999),dungeonEnergy4:whole(1,999),dungeonExtra:whole(0,99)}
+  dungeonEnergy1:whole(1,999),dungeonEnergy2:whole(1,999),dungeonEnergy3:whole(1,999),dungeonEnergy4:whole(1,999),dungeonExtra:whole(0,99),
+  expMan1:whole(1,9999999),expMan2:whole(1,9999999),expMan3:whole(1,9999999),expMan4:whole(1,9999999),surpriseX15:whole(0,50),surpriseX2:whole(0,50)}
 };
 // UC adds three closing hits to C2. No built-in unit has a passive combo yet.
 for(const [id,h] of Object.entries(DATA.heroes)){

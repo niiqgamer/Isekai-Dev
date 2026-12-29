@@ -1,0 +1,82 @@
+/* Level Up: five pedestals around the unit on a magic circle, then stats, materials and the Fuse bar. */
+#fusion{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto 25px auto;text-align:center}
+#fusion .face-right{transform:scaleX(-1)}
+.fuseStage{
+ position:relative;container-type:size;overflow:hidden;border-bottom:2px solid;border-image:var(--gold) 1;
+ background:radial-gradient(ellipse at 50% 46%,#e0cb70 0,#a8903f 34%,#66531f 68%,#2b210c)
+}
+.fuseCircle{position:absolute;left:50%;top:50%;width:max(100cqw,120cqh);height:max(100cqw,120cqh);translate:-50% -50%;color:#2a1f05;opacity:.55;animation:fuseTurn 90s linear infinite}
+@keyframes fuseTurn{to{transform:rotate(1turn)}}
+.fuseOdds{position:absolute;z-index:5;left:50%;top:8px;translate:-50%;padding:3px 13px;border-radius:14px;background:#120d04b8;font:bold 14px/20px Arial;color:#f1e2b8;white-space:nowrap}
+.fuseOdds b{color:#ffd75e;margin:0 4px 0 11px}
+.fusePad{position:absolute;width:min(27cqw,44cqh);aspect-ratio:160/84;translate:-50% -50%;overflow:visible}
+#meta .fusePad:disabled{filter:none;opacity:1}
+.fusePad[data-pad="0"]{left:23%;top:42%;z-index:1}
+.fusePad[data-pad="1"]{left:77%;top:42%;z-index:1}
+.fusePad[data-pad="2"]{left:15%;top:77%;z-index:3}
+.fusePad[data-pad="3"]{left:85%;top:77%;z-index:3}
+.fusePad[data-pad="4"]{left:50%;top:86%;z-index:3}
+.pedestal{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 7px 5px #0009)}
+.padGlow{fill:#2f3444}
+.filled .padGlow{fill:#ffd766;filter:drop-shadow(0 0 7px #ffc02e)}
+.fusePad span{position:absolute;left:50%;bottom:52%;height:min(28cqw,40cqh);translate:-50%}
+.fusePad img{height:100%;display:block;filter:drop-shadow(0 3px 2px #0009)}
+.fusePad span{animation:fuseDrop .28s ease-out}
+.fusePad span:empty{animation:none}
+@keyframes fuseDrop{from{opacity:0;margin-bottom:34px}}
+.fuseUnit{position:absolute;z-index:2;left:50%;top:43%;width:46cqw;height:min(56cqh,62cqw);translate:-50% -50%;filter:drop-shadow(0 0 13px #fff3b0)}
+.fuseUnit img{width:100%;height:100%;object-fit:contain}
+.fuseBanner{
+ position:absolute;z-index:6;left:0;right:0;top:36%;padding:8px 0;font:900 38px/1.15 var(--serif);letter-spacing:2px;color:#fff6cf;
+ text-shadow:0 0 14px #ff9c1e,0 3px 3px #4a1c00;background:linear-gradient(90deg,transparent,#2a1503d9 25% 75%,transparent);animation:fuseBanner .32s ease-out
+}
+.fuseBanner b{display:block;font-size:50px;color:#ffd84f}
+.fuseBanner.double b{color:#ff8df2;text-shadow:0 0 16px #c02bff,0 3px 3px #30003f}
+@keyframes fuseBanner{from{opacity:0;transform:scale(1.8)}}
+.fuseStats{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:2px 12px;padding:5px 14px 6px;background:linear-gradient(#3b2f1af5,#19130af5);border-bottom:1px solid #c79b4e}
+.fuseStats h2{grid-column:1/-1;margin:0;font:bold 20px/26px var(--serif);color:#ffe7ac}
+.fuseStats h2 .grade{font-size:17px}
+.fuseStats div{display:flex;align-items:baseline;gap:6px;font:bold 17px/23px Arial;white-space:nowrap}
+.fuseStats i{font:bold 13px Arial;color:#ffc55c}
+.fuseStats div em{font-style:normal;color:#8dfa8f}
+.fuseStats div em:before{content:'▸ '}
+.fuseTray{display:grid;grid-template-columns:repeat(4,78px) 1fr;gap:6px;padding:8px 10px 3px;background:#0a1128f0}
+.fuseTray [data-man]{position:relative;height:78px;border:2px solid #cda257;border-radius:9px;overflow:hidden}
+.fuseTray img{display:block;width:100%;height:100%;object-fit:cover}
+.fuseTray [data-man] small,.fuseTray [data-man] b{position:absolute;left:0;right:0;background:#060b1fd9;font:bold 13px/18px Arial}
+.fuseTray small{top:0;color:#ffd875;letter-spacing:-.5px}
+.fuseTray [data-man] b{bottom:0;color:#a9f7ff}
+.fuseOrbs{display:grid;gap:6px;padding:5px;border:1px solid #7d6a45;border-radius:9px;background:linear-gradient(#1b2f54,#0b1430)}
+.fuseOrbs span{display:flex;align-items:center;justify-content:center;gap:6px;font:bold 17px Arial;color:#cdfbff}
+.fuseOrbs span>:first-child{position:static;width:27px;height:27px;object-fit:contain}
+.fuseOrbs div{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:5px}
+.fuseOrbs button{height:33px;border:1px solid #c39a58;border-radius:7px;background:linear-gradient(#35588f,#152a52);font:bold 19px/1 Arial;color:#fff}
+.fuseOrbs button:last-child{font-size:15px}
+#fuseNote{margin:0;font:15px/24px Tahoma,Arial;color:#d5e4ff;background:#0a1128f0;white-space:nowrap}
+#fuseNote.warn{color:#ffb35c;font-weight:bold}
+.fuseFoot{display:grid;grid-template-columns:1fr 160px 1fr;gap:10px;align-items:center;padding:8px 10px 10px;background:linear-gradient(#4b3a1e,#1c1409);border-top:2px solid #d3a653}
+.fuseFoot #fuseGo{display:flex;align-items:center;height:62px;font:bold 29px var(--serif)}
+.fuseExp,.fuseSum{display:grid;gap:4px;font:bold 14px/18px Arial;text-align:left;color:#ffd98b}
+.fuseExp span,.fuseSum div{display:flex;justify-content:space-between;gap:6px}
+.fuseFoot b{color:#fff}
+.fuseSum div{padding:4px 8px;border-radius:6px;background:#0c0803b5}
+.fuseBar{position:relative;height:15px;border:1px solid #e9c677;border-radius:4px;overflow:hidden;background:#170d08}
+.fuseBar i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(#ff9d7c,#d3351c)}
+.fuseBar i+i{background:linear-gradient(#8fe4ff,#2b7fd8);z-index:0}
+.fuseBar i:first-child{z-index:1}
+/* The EXP Men fly into the unit, then the unit flashes. */
+.fusing .fusePad span{animation:fuseAbsorb .8s ease-in forwards}
+.fusing [data-pad="0"]{--x:27cqw;--y:14cqh}
+.fusing [data-pad="1"]{--x:-27cqw;--y:14cqh}
+.fusing [data-pad="2"]{--x:35cqw;--y:-26cqh}
+.fusing [data-pad="3"]{--x:-35cqw;--y:-26cqh}
+.fusing [data-pad="4"]{--x:0px;--y:-34cqh}
+.fusing .fusePad.filled{z-index:4}
+@keyframes fuseAbsorb{30%{transform:translateY(-14px);filter:brightness(2)}to{transform:translate(var(--x),var(--y)) scale(.1);filter:brightness(5);opacity:0}}
+.burst .fuseStats div em{visibility:hidden}
+.fusing .fuseCircle{animation-duration:5s;color:#fff0a3}
+.burst .fuseUnit{animation:fuseBurst .7s ease-out}
+.burst .fuseStage:after{content:'';position:absolute;z-index:5;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 44%,#fff,#ffe88a 25%,transparent 62%);opacity:0;animation:fuseFlash .7s ease-out}
+@keyframes fuseBurst{0%{transform:scale(1.25);filter:brightness(4)}}
+@keyframes fuseFlash{0%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#fusion *,#fusion .fuseStage:after{animation:none!important}}

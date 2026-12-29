@@ -17,6 +17,8 @@ const labels={
  winTokens:['Token ต่อชัยชนะ'],summonPrice:['Token ต่อการสุ่ม'],hirePrice:['ค่าจ้างผู้ช่วย (Gold)'],dailyGold:['Gold ต่อหีบ','หีบได้ 0.5, 1 หรือ 2 เท่าของค่านี้'],dailyOrbs:['Exp Orbs ต่อหีบ','หีบได้ 0.5, 1 หรือ 2 เท่าของค่านี้'],dailyTokens:['Token สูงสุดต่อหีบ','หีบ Token สุ่มตั้งแต่ 1 ถึงค่านี้ ทุกครั้งที่ 10 เป็น Token ทุกหีบ'],
  dungeonEnergy1:['Energy ระดับง่าย'],dungeonEnergy2:['Energy ระดับปกติ'],dungeonEnergy3:['Energy ระดับยาก'],dungeonEnergy4:['Energy ระดับโหด'],
  dungeonExtra:['วัตถุดิบระดับรองต่อรอบ','ดาวต่ำกว่ารางวัลหลักหนึ่งขั้น ใส่ 0 เพื่อไม่แจก'],
+ expMan1:['EXP Man 1★ (EXP)'],expMan2:['EXP Man 2★ (EXP)'],expMan3:['EXP Man 3★ (EXP)'],expMan4:['EXP Man 4★ (EXP)'],
+ surpriseX15:['โอกาส Surprise ×1.5 (%)'],surpriseX2:['โอกาส Surprise ×2 (%)'],
  art:['รูปภาพ'],image:['รูปไอคอน']
 };
 const esc=v=>String(v).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -433,7 +435,7 @@ function tiersPage(){
  }
 }
 function rulesPage(){
- const value=entryOf('rules','game'),groups=[['Energy',['maxEnergy','energyPerLevel','energyMinutes']],['รางวัลจากการต่อสู้',['goldPerKill','expPerKill','orbsPerKill','winTokens']],['Daily Chest',['dailyGold','dailyOrbs','dailyTokens']],['Daily Dungeons',['dungeonEnergy1','dungeonEnergy2','dungeonEnergy3','dungeonEnergy4','dungeonExtra']],['ราคา',['summonPrice','hirePrice']]];
+ const value=entryOf('rules','game'),groups=[['Energy',['maxEnergy','energyPerLevel','energyMinutes']],['รางวัลจากการต่อสู้',['goldPerKill','expPerKill','orbsPerKill','winTokens']],['Daily Chest',['dailyGold','dailyOrbs','dailyTokens']],['Daily Dungeons',['dungeonEnergy1','dungeonEnergy2','dungeonEnergy3','dungeonEnergy4','dungeonExtra']],['Level Up',['expMan1','expMan2','expMan3','expMan4','surpriseX15','surpriseX2']],['ราคา',['summonPrice','hirePrice']]];
  main.innerHTML=head('เศรษฐกิจ','รางวัลและราคาที่ใช้ทั้งเกม')+groups.map(([title,keys])=>`<section class="sheet"><h2>${title}</h2><div class="fields">${keys.map(key=>fieldHTML('rules',key,value[key])).join('')}</div></section>`).join('')+`<div class="actions">${resetHTML('rules','game')}</div>`;
  autosave(main,'rules','game');resetButton('rules','game',rulesPage)
 }
