@@ -1645,7 +1645,7 @@ function attack(i,rank=0){
   // UC shows its name in the full-screen cut scene instead.
   if(rank<3)schedule(times[0]-360,()=>{
    if(!h.move.target.hp)return;
-   showBanner(comboNames[rank]+' • '+comboTitle(h,rank),h.color,rank===2?930:680,galleryIndex(h));
+   showBanner(comboNames[rank]+' • '+comboTitle(h,rank),h.color,rank===2?930:680,h.material?materialPictures.get(h.material.id)[2]:images.faces[galleryIndex(h)]);
    if(rank===2)sfx(['dragon','splash','bow','thunder','void','revive','void','bow','knight'][h.art],h.x,.54)
   });
  }
@@ -2138,7 +2138,10 @@ function stageBurst(h){
   const arrive=smooth((t-35)/285),exit=smooth((t-last+255)/450);
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade*arrive*(1-exit)*.96;
   const size=264+12*charge,xx=259+(1-arrive)*133-36*exit;
-  ctx.drawImage(images.units[galleryIndex(h)*2+1],xx,127+6*Math.sin(spin*3),size,size);
+  ctx.save();
+  if(h.material&&facesRight(h)){ctx.translate(2*xx+size,0);ctx.scale(-1,1)}
+  ctx.drawImage(unitFrame(h,true),xx,127+6*Math.sin(spin*3),size,size);
+  ctx.restore();
   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fade*.87;
   for(let j=0;j<3;j++){
    crescent(380,265,145+j*8,spin*2+j*2.16,.73,7,s.hi)
@@ -2616,12 +2619,22 @@ function leg(h,p,j){
  ctx.save();ctx.translate(U-u,V-v);pivot(u,v,toe-p.angle*(1-p.air));tile(l.foot);ctx.restore()
 }
 // Every full-body pair shares a 512px cell and a foot line at y=486.
+function facesRight(h){
+ return h.material ? materialFacesRight(h.material) : h.mob!=null&&!monsters[h.mob].villager
+}
+function unitFrame(h,strike){
+ return h.material?materialPictures.get(h.material.id)[Number(strike)]:images.units[2*galleryIndex(h)+Number(strike)]
+}
 function drawBody(h,p){
- const strike=p.attack>.48,frame=images.units[2*galleryIndex(h)+Number(strike)];
+ const strike=p.attack>.48,frame=unitFrame(h,strike);
  const side=114+10*p.attack,ground=(h.guarding?7:0)-p.breath*1.4;
  ctx.save();
- if(h.mob!=null&&!monsters[h.mob].villager)ctx.scale(-1,1);
- ctx.drawImage(frame,-side/2,ground-side*486/512,side,side);
+ if(facesRight(h))ctx.scale(-1,1);
+ if(h.material){
+  const scale=side/Math.max(1,frame.naturalWidth,frame.naturalHeight);
+  const w=frame.naturalWidth*scale,height=frame.naturalHeight*scale;
+  ctx.drawImage(frame,-w/2,ground-height,w,height)
+ }else ctx.drawImage(frame,-side/2,ground-side*486/512,side,side);
  ctx.restore()
 }
 // Keep the legacy six separate-part rigs available for animation authoring.
@@ -2838,7 +2851,7 @@ function drawHero(h){
  if(clock-h.hurt<180){
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.68*clamp(1-(clock-h.hurt)/180);drawBody(h,p);ctx.restore()
  }
- if(power>.12&&[0,3,5].includes(h.art)&&h.mob==null){
+ if(power>.12&&[0,3,5].includes(h.art)&&h.mob==null&&!h.material){
   ctx.save();ctx.translate(handX,handY);ctx.rotate(rot);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=power*.57;
   if(h.art===3)path([[-5,20],[0,-90],[5,20]],h.color);
   else{
@@ -3124,7 +3137,7 @@ function drawOverlay(){
    grad.addColorStop(0,banner.color);grad.addColorStop(.46,'#11162efc');grad.addColorStop(.8,'#081024ed');grad.addColorStop(1,'#0a162900');
    ctx.fillStyle=grad;ctx.fillRect(0,-34,510,68);
    ctx.save();ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(212,-34);ctx.lineTo(158,34);ctx.lineTo(0,34);ctx.clip();
-   ctx.drawImage(images.faces[banner.face],-24+p*20,-117,271,271);ctx.restore();
+   ctx.drawImage(banner.face,-24+p*20,-117,271,271);ctx.restore();
    if(banner.text.startsWith('C2 •')){
     for(let n=0;n<3;n++)path([[166+n*8,33],[218+n*8,-33]],n===1?'#fff7cf':banner.color,3);
     path([[216,-26],[482,-26],[514,-31]],'#ffe6a7');
@@ -3233,10 +3246,11 @@ const summons=[
 ];
 let summonIndex=0;
 const maxStars=h=>h.maxStars??7;
-const levelLimit=h=>tiers[h.stars].level;
+const levelLimit=h=>h.material?1:tiers[h.stars].level;
 const tierName=n=>tiers[n].code+' · '+tiers[n].name;
 const portraitId=h=>h.portrait??h.art;
 const unitArt=(h,source=ART.stances)=>{
+ if(h.material)return source===ART.faces?h.material.icon:h.material.lobbyArt;
  const index=galleryIndex(h);
  if(source===ART.faces)return galleryFaces[index];
  return source===ART.spirits?strikeUrls[index]:poseUrls[index]
@@ -3249,7 +3263,7 @@ function starLine(h){
 }
 function validTeam(list,units){
  return Array.isArray(list)&&list.length>=3&&list.length<=5&&new Set(list).size===list.length&&
- list.every(i=>Number.isInteger(i)&&i>=0&&i<units.length&&!units[i].spent)
+ list.every(i=>typeof i==="string"?ownsMaterialSlot(i):Number.isInteger(i)&&i>=0&&i<units.length&&!units[i].spent)
 }
 function loadTeam(){
  const starter=DATA.party.map(hero=>({hero,type:'Balance',level:1,stars:3}));
@@ -3281,7 +3295,9 @@ function loadTeam(){
  if(!Number.isSafeInteger(profile.gems)||profile.gems<0)profile.gems=0
 }
 function unitStats(uid,affinity=null,unit=profile.collection[uid]){
- const h=DATA.heroes[unit.hero],type=types[unit.type];
+ const slot=materialSlots.get(uid);
+ if(slot)unit={hero:slot.unit.id,level:1,type:'Balance',stars:slot.unit.stars};
+ const h=slot?materialFighter(slot.unit):DATA.heroes[unit.hero],type=types[unit.type];
  const power=tiers[unit.stars].power*(1+.02*(unit.level-1)),boost=affinity===h.element;
  const def=Math.round(h.hp/20*power*(type.def??1));
  return {...h,...unit,uid,boost,def,hurtFactor:1000/(1000+def),
@@ -3322,10 +3338,9 @@ function openCodex(event){
   modes.children[2].hidden=!!material;
   modes.children[1].textContent=material?'เต็มตัว':'ท่ายืน';
   if(material&&mode===2)mode=0;
-  art.src=material ? [material.portrait,material.lobbyArt][mode] : [galleryFaces,poseUrls,strikeUrls][mode][galleryIndex(hero)];
+  art.src=material ? [material.icon,material.lobbyArt][mode] : [galleryFaces,poseUrls,strikeUrls][mode][galleryIndex(hero)];
   art.alt=unit.name;
-  art.classList.toggle('materialFace',!!material&&mode===0);
-  art.classList.toggle('face-right',!!material&&mode===0&&material.family==='awaken'&&material.stars>=3);
+  art.classList.toggle('face-right',!!material&&mode===1&&materialFacesRight(material));
   art.classList.toggle('fullPose',mode!==0);
   art.style.setProperty('--tint',unit.element?elements[unit.element][2]:'#654522');
   [...modes.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===mode)))
@@ -3334,12 +3349,12 @@ function openCodex(event){
  function browse(tab){
   if(tab===0)list=[...fighters,...materials];
   else if(tab===4)list=materials;
-  else if(tab===3)list=fighters.filter(({id})=>owned.has(id));
+  else if(tab===3)list=[...fighters.filter(({id})=>owned.has(id)),...materials.filter(({material})=>materialCount(material))];
   else list=fighters.filter(({hero})=>tab===1?hero.mob==null:hero.mob!=null);
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(+b.dataset.galleryTab===tab));
   $('#galleryCount').textContent=list.length+' ตัว';
   grid.innerHTML=list.map(({hero:h,material:m},i)=>{
-   if(m)return `<button class="materialEntry" data-portrait="${i}" aria-label="${m.name} ${m.stars} ดาว"><img alt="" class="${m.family==='awaken'&&m.stars>=3?'face-right':''}" src="${m.portrait}">${m.element?orb(m.element):''}${m.name}<span>${'★'.repeat(m.stars)}</span></button>`;
+   if(m)return `<button class="materialEntry" data-portrait="${i}" aria-label="${m.name} ${m.stars} ดาว"><img alt="" src="${m.icon}">${orb(m.element??'neutral')}${m.name}<span>${'★'.repeat(m.stars)}</span></button>`;
    return `<button data-portrait="${i}"><img alt="" src="${galleryFaces[galleryIndex(h)]}">${orb(h.element)}${h.name}</button>`
   }).join('');
   grid.scrollTop=0
@@ -3351,8 +3366,8 @@ function openCodex(event){
   grid.hidden=tabs.hidden=true;view.hidden=false;back.textContent='‹ Codex';
   showPose();
   if(m){
-   view.querySelector('h3').innerHTML=(m.element?orb(m.element):'')+m.name;
-   $('#galleryInfo').textContent='วัตถุดิบ · '+m.stars+' ดาว'+(m.element?' · '+elements[m.element][0]:'')+' · มี ×'+fmt(materialCount(m));
+   view.querySelector('h3').innerHTML=orb(m.element??'neutral')+m.name;
+   $('#galleryInfo').textContent='วัตถุดิบ · '+m.stars+' ดาว · '+elements[m.element??'neutral'][0]+' · มี ×'+fmt(materialCount(m));
    $('#gallerySkill').textContent='★'.repeat(m.stars);
   }else{
    view.querySelector('h3').innerHTML=orb(h.element)+h.name;
@@ -3384,6 +3399,10 @@ const heroFocus=[39,32,30,34,36,31,39,38,36,34,34,32,32,36,30,29,23,32,38,33,33,
 const mobFocus=[28,22,24,25,38,30,31,26,23,43,28,40,33,24,29,23,19,24,21,25];
 const mobLift=[22,10,10,12,24,9,11,12,14,5,0,3,12,0,2,12,10,13,16,6];
 function bust(h){
+ if(h.material){
+  const focus=materialFocus[h.material.family]?.[h.stars-1]??40;
+  return '<span class="portrait" style="--focus:'+focus+'%"><img class="bust" alt="" src="'+h.material.icon+'"></span>'
+ }
  const m=h.mob,i=portraitId(h);
  const src=m==null?LOBBY_ART.heroes[i]:LOBBY_ART.mobs[m];
  const focus=lobbyDefaults[h.hero]?50:m==null?heroFocus[i]:monsters[m].villager?41:mobFocus[m];
@@ -3398,6 +3417,7 @@ function updateLineup(){
  // Slot six is reserved for the helper and stays out of the Lobby.
  for(let i=0;i<5;i++){
   const h=roster[i];
+  if(h?.material)prepareMaterial(h.material);
   if(!h){
    const empty=document.createElement('div');
    empty.className='member empty';empty.setAttribute('aria-hidden','true');
@@ -4008,6 +4028,18 @@ function unitShelf(mode,first=null,scroll=0,options={},firstBack=null){
   if(u.spent||(adding&&draft.includes(id))||(mode===4&&profile.presets.some(p=>p?.team.includes(id)))||(mode===4&&first===id))return [];
   return [unitStats(id)]
  });
+ // Display a stack once, plus each occupied slot available for swapping.
+ if(mode===0||mode===1){
+  const shown=new Set();
+  for(const [id,{unit}] of materialSlots){
+   if(!ownsMaterialSlot(id))continue;
+   if(mode===1&&draft.includes(id)){
+    if(!adding)list.push(unitStats(id))
+   }else if(!shown.has(unit)){
+    list.push(unitStats(id));shown.add(unit)
+   }
+  }
+ }
  const sort=unitSorts.find(s=>s.name===options.field);
  if(sort)list.sort((a,b)=>options.direction*(sort.value(a)-sort.value(b)));
  if(!mode)for(const hero of legendaryIds)if(!list.some(h=>h.hero===hero))
@@ -4016,7 +4048,8 @@ function unitShelf(mode,first=null,scroll=0,options={},firstBack=null){
   first===null?'เลือกใบแรกจากยูนิตที่ไม่ได้อยู่ในทีม 1–5':'ใบแรก '+identity(unitStats(first))+'<br>เลือกใบที่สอง'][mode];
  unitPage(unitMenus[mode],sortBar(options)+(mode?`<div class="unitPanel">${note}${mode===1&&!adding?`<button class="control" id="captain" ${leadSlot===focusSlot?'disabled':''}>ตั้งช่อง ${focusSlot+1} เป็น Leader</button>`:''}</div>`:'')+`<div class="unitGrid">${list.map(h=>{
   const missing=h.uid===null,slot=draft.indexOf(h.uid);
-  return `<button class="mini ${missing?'missing':h.mob!=null?'mob':''}" aria-label="${identity(h)}"><img src="${missing?unitArt(h):unitArt(h,ART.faces)}" alt=""><small>${missing?'?':'Lv.'+h.level+(slot>=0?' · #'+(slot+1):'')}</small><span><b>${h.name}</b>${missing?'—':starLine(h)}</span></button>`
+  const badge=h.material?'×'+fmt(materialCount(h.material)):'Lv.'+h.level;
+  return `<button class="mini ${missing?'missing':h.mob!=null?'mob':''}" aria-label="${identity(h)}"><img src="${missing?unitArt(h):unitArt(h,ART.faces)}" alt=""><small>${missing?'?':badge+(slot>=0?' · #'+(slot+1):'')}</small><span><b>${h.name}</b>${missing?'—':starLine(h)}</span></button>`
  }).join('')}</div>${list.length?'':'<p>ยูนิตนอกทีมไม่พอ ลองอัญเชิญเพิ่ม</p>'}
  `,
  mode===1?builder:firstBack||unitsHome,mode===1||first!==null?'กลับ':'Units');
@@ -4047,6 +4080,7 @@ function unitShelf(mode,first=null,scroll=0,options={},firstBack=null){
 const ultimateNames={kael:'Solar Cataclysm',mira:'Abyssal Throne',sylvan:'Elderwood Wrath',leon:'Tempest Sovereign',nyx:'Eternal Eclipse',aria:'Heaven’s Verdict',lune:'Thousand Lanterns',veyra:'Nightshade Bloom',bram:'Worldsplitter'};
 // Preserve the original 9 heroes, 20 monsters and 27 recruits (001–056).
 function unitNumber(h){
+ if(h.material)return legendaryIds.length+monsters.length+materialUnits.indexOf(h.material)+1;
  if(h.mob!=null)return DATA.party.length+h.mob+1+(h.mob>=20?recruits.length:0);
  if(h.frame==null)return h.art+1;
  return portraitId(h)+21+(h.frame>=recruits.length*2?monsters.length-20:0)
@@ -4056,9 +4090,9 @@ function viewUnit(h){
  const talent=(title,name,detail,color)=>`<div class="talent"><div class="skillLine"><b style="--tag:${color}">${title}</b>${name}</div><p>${detail}</p></div>`;
  const burst=(frames,rank)=>isPassive(h,rank)?'Passive · กดใช้ในสนามไม่ได้':`โจมตี ${frames.length} ครั้ง · ใช้เกจคอมโบ ${rank*DATA.bbCost}%`;
  return `<article class="folio" style="--glow:${glow};--shade:${shade}">
- <div class="folioTop"><button id="metaBack" class="control">‹ กลับ</button>${orb(h.element)}<div><small>UNIT No. ${String(unitNumber(h)).padStart(3,'0')}${h.title?' · ติดเชื้อ':''}</small><strong class="${h.mob!=null?'mobName':''}">${h.name}</strong></div>
+ <div class="folioTop"><button id="metaBack" class="control">‹ กลับ</button>${orb(h.element)}<div><small>UNIT No. ${String(unitNumber(h)).padStart(3,'0')}${h.title?' · ติดเชื้อ':''}</small><strong class="${h.mob!=null||h.material?'mobName':''}">${h.name}</strong></div>
  <aside>${starLine(h)}<small>${h.uid===null?'ยังไม่มี · ':''}${tierName(h.stars)}</small></aside></div>
- <div class="showcase"><img class="echo" alt="" src="${unitArt(h,ART.spirits)}"><img class="heroArt" alt="${h.title||h.name}" src="${unitArt(h)}">
+ <div class="showcase ${h.material&&facesRight(h)?'face-right':''}"><img class="echo" alt="" src="${unitArt(h,ART.spirits)}"><img class="heroArt" alt="${h.title||h.name}" src="${unitArt(h)}">
  <div class="readings"><button class="traits" id="genes" aria-label="Type ${h.type} · Genetic & Stats" aria-haspopup="dialog">TYPE <b>${h.type}</b></button>
  <div>Lv. <b>${h.level} / ${levelLimit(h)}</b></div>
  <div class="fee"><meter min="0" max="${levelLimit(h)}" value="${h.level}" aria-label="ระดับ"></meter>${h.level>=levelLimit(h)?'เลเวลสูงสุด':'Next Lv.<b>'+fmt(h.level*100)+' Exp Orbs</b>'}</div>
@@ -4125,7 +4159,7 @@ function builder(){
   if(!h)return `<button class="vacant" style="grid-area:${teamAreas[i]}" data-pos="${i}" ${i===team.length?'':'disabled'}><span class="slotNo">${i+1}</span>${i===team.length?'<strong>＋</strong>เพิ่มสมาชิก':'ช่องว่าง'}</button>`;
   return `<button class="place ${leadSlot===i?'crown':''}" data-pos="${i}" style="grid-area:${teamAreas[i]};--tone:${elements[h.element][1]}">
    ${leadSlot===i?'<svg class="captainMark" viewBox="0 0 30 20" role="img" aria-label="Leader"><path d="M5 16 1 4 10 10 15 1 20 10 29 4 25 16Z M6 19H24" fill="#ffbc36" stroke="#fff0a6" stroke-width="1.5"/><path d="M15 7l3 4-3 4-3-4Z" fill="#bd3218"/></svg>':''}
-   <span class="slotNo">${i+1}</span><img draggable="false" ${h.mob!=null&&!monsters[h.mob].villager?'data-face-left':''} src="${unitArt(h)}" alt="">
+   <span class="slotNo">${i+1}</span><img draggable="false" ${facesRight(h)?'data-face-left':''} src="${unitArt(h)}" alt="">
    <section><div class="unitName"><b>${h.name}</b>Lv.${h.level}<em>${h.stars}★</em></div>
    <div class="values">${['hp','atk','def','rec'].map(k=>{
     const up=k==='atk'&&h.boost;

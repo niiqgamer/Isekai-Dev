@@ -3,7 +3,6 @@
 let ultimateScene = null;
 
 function playUltimate(h) {
- const pictures = images.units, index = galleryIndex(h)*2;
  const node = document.createElement('div'), length = speed === 2 ? 1000 : 1500;
  node.id = 'ultimateCut';
  node.tabIndex = -1;
@@ -14,10 +13,10 @@ function playUltimate(h) {
  node.innerHTML = '<div class="cutLines"></div><div class="cutSeal"></div><div class="cutArt"></div><div class="cutFlash"></div>'+
   '<div class="cutName"><small><b>UC</b>'+orb(h.element)+h.name+'</small><strong>'+ultimateSkill(h)+'</strong></div><i>แตะเพื่อข้าม</i>';
  // Monster sprites are drawn facing right. Turn them left like the battlefield does.
- node.querySelector('.cutArt').classList.toggle('flip',h.mob != null && !monsters[h.mob].villager);
+ node.querySelector('.cutArt').classList.toggle('flip',facesRight(h));
  // Clones of the decoded battle art appear on the first frame.
  for (const [name,offset] of [['cutEcho',1],['cutStand',0],['cutStrike',1]]) {
-  const layer = document.createElement('span'), picture = pictures[index+offset].cloneNode();
+  const layer = document.createElement('span'), picture = unitFrame(h,offset).cloneNode();
   layer.className = name;
   picture.alt = '';
   layer.append(picture);

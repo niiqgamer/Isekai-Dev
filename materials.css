@@ -1,8 +1,5 @@
-/* Material cards share the square Codex frame; the crop keeps each face in view. */
-#galleryGrid .materialEntry img{object-fit:cover;object-position:50% 55%}
 #galleryGrid .materialEntry>span:last-child{
  position:absolute;top:4px;left:4px;padding:0 4px;border-radius:12px 4px;
  background:#060b1fcc;color:#ffd875;font:15px/20px Arial
 }
-#galleryArt.materialFace{object-fit:contain}
-#unitGallery img.face-right{transform:scaleX(-1);border-radius:4px 15px}
+#galleryArt.face-right,.showcase.face-right img{transform:scaleX(-1)}
