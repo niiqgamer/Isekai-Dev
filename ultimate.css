@@ -1,0 +1,32 @@
+/* Ultimate Combo cut scene. It covers the whole viewport, including the bars beside the game. */
+#ultimateCut{position:fixed;inset:0;z-index:50;overflow:hidden;cursor:pointer;outline:0;touch-action:none;background:radial-gradient(circle at 58% 42%,color-mix(in srgb,var(--tone) 62%,#5a12a8) 0,#3a0a6b 34%,#12042b 72%,#07021a);animation:cutScene var(--length) both}
+#ultimateCut>*{position:absolute}
+.cutLines{inset:-40%;rotate:-24deg;background:repeating-linear-gradient(0deg,transparent 0 26px,#fff3 26px 28px,transparent 28px 61px,color-mix(in srgb,var(--tone) 60%,transparent) 61px 66px,transparent 66px 97px);mask-image:radial-gradient(circle,transparent 16%,#000 62%);animation:cutLines .5s linear infinite}
+.cutSeal{left:50%;top:42%;width:min(112vw,76vh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #e3b3ff;box-shadow:0 0 34px #b04dff,inset 0 0 40px #b04dff99;animation:cutSeal var(--length) linear both}
+.cutSeal:before,.cutSeal:after{content:"";position:absolute;inset:7%;border:2px dashed #f3dcff;border-radius:50%}
+.cutSeal:after{inset:19%;border:2px solid var(--tone);border-radius:0;box-shadow:0 0 0 1px #fff6}
+.cutArt{left:50%;top:42%;width:min(108vw,72vh);aspect-ratio:1;translate:-50% -50%}
+.cutArt span{position:absolute;inset:0}
+.cutArt img{display:block;width:100%;height:100%;object-fit:contain}
+.flip img{transform:scaleX(-1)}
+.cutEcho{scale:1.75;opacity:.2;filter:brightness(2.2) saturate(.5);animation:cutEcho var(--length) ease-out both}
+.cutStand{filter:drop-shadow(0 0 16px #c77dff);animation:cutStand var(--length) both}
+.cutStrike{filter:drop-shadow(0 0 22px var(--tone));animation:cutStrike var(--length) both}
+.cutFlash{inset:0;background:radial-gradient(circle at 50% 42%,#fff,#ead0ff 45%,transparent 85%);animation:cutFlash var(--length) both}
+.cutName{left:-4%;right:-4%;top:70%;padding:clamp(12px,2.2vh,22px) 8%;rotate:-4deg;text-align:center;background:linear-gradient(90deg,transparent,#12032ef2 16% 84%,transparent);border-block:3px solid;border-image:linear-gradient(90deg,transparent,#d79aff 25%,#fff 50%,#d79aff 75%,transparent) 1;animation:cutName var(--length) cubic-bezier(.16,.9,.3,1) both}
+.cutName small{display:flex;align-items:center;justify-content:center;gap:9px;font:bold clamp(16px,4.6vmin,28px)/1 var(--serif);color:#f0dcff}
+.cutName small b{padding:4px 9px;border-radius:6px;background:linear-gradient(#e6bcff,#9a3df0);color:#270047;font:900 italic .9em/1 Arial}
+.cutName strong{display:block;margin-top:9px;font:italic bold clamp(28px,8.6vmin,64px)/1.1 var(--serif);text-wrap:balance;color:#fff;text-shadow:0 0 18px #b04dff,0 3px 4px #000}
+#ultimateCut>i{right:0;left:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font:normal 14px Tahoma,Arial;color:#e7d6ff;text-shadow:0 1px 3px #000}
+@keyframes cutScene{0%{opacity:0}7%,91%{opacity:1}to{opacity:0}}
+@keyframes cutLines{to{transform:translateY(97px)}}
+@keyframes cutSeal{0%{transform:scale(.3) rotate(0)}16%{transform:scale(1) rotate(35deg)}to{transform:scale(1.1) rotate(100deg)}}
+@keyframes cutEcho{0%{transform:translateX(-32%)}to{transform:translateX(3%)}}
+@keyframes cutStand{0%{transform:translateX(115%);opacity:1}17%{transform:translateX(5%)}52%{transform:translateX(0) scale(1.04);opacity:1}54%,to{transform:scale(1.08);opacity:0}}
+@keyframes cutStrike{0%,52%{transform:translateX(9%) scale(1.05);opacity:0}54%{transform:translateX(5%) scale(1.12);opacity:1}64%{transform:translateX(-5%) scale(1.26)}to{transform:translateX(-8%) scale(1.32);opacity:1}}
+@keyframes cutFlash{0%,48%{opacity:0}53%{opacity:.8}68%,to{opacity:0}}
+@keyframes cutName{0%,12%{transform:translateX(-110%)}30%{transform:none}to{transform:translateX(1.5%)}}
+@media(prefers-reduced-motion:reduce){
+ #ultimateCut>*,.cutArt span{animation:none}
+ .cutStand,.cutFlash{display:none}
+}

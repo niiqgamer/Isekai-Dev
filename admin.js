@@ -8,7 +8,8 @@ const sections={
  overview:'ภาพรวม',units:'Units Index',items:'Items',bosses:'Bosses',stages:'Stages',summons:'Summon',tiers:'ดาวและพลัง',rules:'เศรษฐกิจ',player:'ผู้เล่น',publish:'เผยแพร่'
 };
 const labels={
- name:['ชื่อ'],element:['ธาตุ'],hp:['HP พื้นฐาน'],atk:['ATK พื้นฐาน'],bb:['เกจ BB ตอนเริ่ม (%)'],skill:['ท่า BB'],second:['ท่า SBB'],
+ name:['ชื่อ'],element:['ธาตุ'],hp:['HP พื้นฐาน'],atk:['ATK พื้นฐาน'],bb:['เกจคอมโบตอนเริ่ม (%)'],skill:['ท่า C1'],second:['ท่า C2'],ultimate:['ท่า UC'],
+ c1Passive:['C1 เป็น Passive','ปุ่ม C1 ในสนามเป็นสีเทาและกดไม่ได้'],c2Passive:['C2 เป็น Passive','ปุ่ม C2 ในสนามเป็นสีเทาและกดไม่ได้'],ucPassive:['UC เป็น Passive','ปุ่ม UC ในสนามเป็นสีเทาและกดไม่ได้'],
  summon:['เปิดให้ได้รับ','ใช้กับตู้สุ่ม รางวัลบอส และ Fuse คนที่มีอยู่แล้วยังใช้ได้ตามเดิม'],
  amount:['จำนวนต่อด่าน','ใส่ 0 เพื่อซ่อนไอเทมจากสนามรบ'],power:['ความแรง (%)'],effect:['ผลของไอเทม'],hue:['สีไอคอน'],
  targets:['จำนวนเป้าหมาย'],rates:['อัตราออก'],pool:['มอนสเตอร์ในพื้นที่'],cost:['Gold ที่ใช้เพิ่มดาว'],
@@ -272,7 +273,7 @@ function unitsPage(){
  function fill(){
   const text=unitView.text.trim().toLowerCase(),kind=unitView.kind;
   const list=idsOf('units').map(id=>({id,...entryOf('units',id),monster:isMonster(id)})).filter(u=>
-   (!text||[u.name,u.skill,u.second].join(' ').toLowerCase().includes(text))&&(!unitView.element||u.element===unitView.element)&&
+   (!text||[u.name,u.skill,u.second,u.ultimate].join(' ').toLowerCase().includes(text))&&(!unitView.element||u.element===unitView.element)&&
    (!kind||(kind==='hero'&&!u.monster)||(kind==='monster'&&u.monster)||(kind==='added'&&u.add)||(kind==='edited'&&!u.add&&config.units?.[u.id])||(kind==='closed'&&u.summon===false)));
   if(unitView.sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'th'));
   if(['hp','atk'].includes(unitView.sort))list.sort((a,b)=>b[unitView.sort]-a[unitView.sort]);
